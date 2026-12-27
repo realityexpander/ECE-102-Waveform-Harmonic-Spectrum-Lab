@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1019;--panel:#121c29;--field:#0b1420;--line:#2b394b;--muted:#acbdd1;--ink:#f3f7fc;--yellow:#ffda50;--cyan:#55defd;--orange:#ffab57;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{border-bottom:1px solid var(--line);background:#0e1622}
+main,.wrap,footer{max-width:1660px;margin:auto;padding:0 clamp(12px,2.3vw,42px)}
+.wrap,.flex,footer,.head,.tools,.field,.reading,.row{display:flex;align-items:center;gap:9px}
+.wrap{min-height:72px;gap:15px}h1,h2,h3,p{margin:0}h1{font-size:clamp(18px,1.68vw,27px);letter-spacing:-.6px}h2{font-size:16px;letter-spacing:-.25px}h3{font-size:15px;color:var(--yellow);margin-top:16px}p{margin:6px 0 12px}
+.logo{background:var(--yellow);border-radius:10px;width:38px;height:38px;display:grid;place-items:center;color:#0b1220;flex:none}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tag,.small,footer,.note{font-size:12px;color:var(--muted)}.tag{font:600 12px var(--mono);letter-spacing:.6px;padding:5px 8px;border:1px solid #41516a;border-radius:5px;white-space:nowrap}
+.push{margin-left:auto}
+button,select,input{font:inherit;color:inherit;border:1px solid #36465b;background:var(--field);border-radius:6px;min-width:0}
+button,select{cursor:pointer}button{display:inline-flex;justify-content:center;align-items:center;gap:7px;font-weight:550;padding:7px 12px;white-space:nowrap;background:#192535;font-size:13px}
+button:hover,select:hover{background:#223349;border-color:#617897}button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}button[aria-pressed=true]{color:var(--yellow);background:#312c1e;border-color:var(--yellow)}
+main{display:grid;gap:16px;padding-top:18px}
+section,dialog{border:1px solid var(--line);background:var(--panel);border-radius:12px;min-width:0;overflow:hidden}
+.head{padding:13px 18px;gap:10px;min-height:51px}.head>svg{color:var(--accent,var(--muted))}
+#generator .head{padding-bottom:10px}
+#waves{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;padding:0 18px 16px}
+#waves button{padding:10px 2px 8px;flex-direction:column;gap:6px;background:var(--field);color:#d0dceb;font-size:13px}
+#waves button svg{width:59px;height:24px;stroke-width:2.1}
+#waves button:hover{border-color:#91a7c2}
+#waves button[aria-pressed=true]{background:#302b1b;color:var(--yellow);border-color:var(--yellow)}
+.controls{display:grid;grid-template-columns:1fr 1.16fr 1fr;border-top:1px solid var(--line);padding:16px 0}
+.block{min-width:0;padding:0 19px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.block+.block{border-left:1px solid var(--line)}
+.row{justify-content:space-between;min-height:32px;flex-wrap:wrap}.label,.trio label{font-size:13px;font-weight:600}
+.field{gap:0;border:1px solid #3a4a60;border-radius:6px;background:var(--field);overflow:hidden;max-width:100%;padding-right:8px;color:var(--muted);font-size:12px}
+.field:focus-within{border-color:var(--cyan)}.field input,.field select{background:transparent;border:0;outline:none}
+input[type=number]{appearance:textfield;width:82px;text-align:right;padding:6px 7px;color:var(--ink);font:600 15px var(--mono)}
+input::-webkit-inner-spin-button{appearance:none}
+select{padding:5px 6px;font-size:12px}option{background:#142030;color:white}
+#freq{color:var(--cyan);width:94px}#unit{border-left:1px solid var(--line);border-radius:0;color:white;padding:4px}
+#duty{color:var(--yellow);width:78px}
+input[type=range]{appearance:none;width:100%;cursor:pointer;height:6px;border:0;background:linear-gradient(to right,var(--c) var(--pos),#35465b var(--pos));margin:10px 0;--c:var(--yellow)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #0e1725}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--c)}
+#fslide{--c:var(--cyan)}
+.presets{display:flex;gap:5px;flex-wrap:wrap}.presets button,.tools button{padding:4px 7px;font-size:12px;color:#d5e2f1;font-weight:500;min-height:27px}
+.presets button{flex:auto;background:#172333}.presets button:hover{background:#263951}.presets button[aria-pressed=true]{background:#312b1b;color:var(--yellow)}
+#fp button[aria-pressed=true]{background:#133240;color:var(--cyan);border-color:var(--cyan)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.trio .field{margin-top:7px}.trio input{width:100%;text-align:left}
+#unavailable{font-size:13px;color:var(--muted);margin:auto 0;padding:8px 0}
+.instruments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.instrument{--accent:var(--yellow);display:flex;flex-direction:column}
+#spectrum{--accent:var(--cyan)}
+.tools{margin-left:auto;gap:5px}.tools button{min-width:29px}.tools button svg{width:15px;height:15px}
+.config{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 16px 10px;min-height:30px;font-size:12px;color:var(--muted)}
+.config select{color:var(--ink)}.config label{display:flex;align-items:center;gap:4px;white-space:nowrap}
+input[type=checkbox]{accent-color:var(--accent);margin:0;width:15px;height:15px;cursor:pointer}
+.plot{position:relative;margin:auto 13px 0;border-radius:7px;border:1px solid #344456;overflow:hidden;background:#060e17}
+canvas{display:block;width:100%;height:clamp(234px,min(32vh,21vw),360px);touch-action:none;cursor:crosshair}
+.reading{padding:8px 12px;background:#0a131e;border-top:1px solid #243346;font:12px var(--mono);color:var(--accent);min-height:34px;flex-wrap:wrap}
+.measure{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:15px 0}
+.measure div{padding:0 8px;text-align:center;font-size:12px;color:var(--muted)}.measure div+div{border-left:1px solid var(--line)}
+.measure b{display:block;font:600 clamp(13px,1.08vw,17px) var(--mono);color:var(--ink);margin-top:4px;overflow-wrap:anywhere}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}.legend i{width:8px;height:8px;border-radius:2px;background:var(--color)}
+details summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}summary:after{content:"⌄";font-size:20px;line-height:1;margin-left:8px;color:var(--muted)}details[open] summary:after{transform:rotate(180deg)}
+.tablewrap{overflow:auto;max-height:386px}table{width:100%;border-collapse:collapse;font:13px var(--mono);white-space:nowrap;text-align:right}
+th,td{padding:10px 18px;border-top:1px solid #253345}th{position:sticky;top:0;background:#192638;font:600 12px Arial;color:var(--muted)}td:first-child,th:first-child{text-align:left}tr:hover{background:#1e3046}.zero{color:#9aaec6}.note{padding:12px 18px;border-top:1px solid var(--line)}
+footer{padding-top:20px;padding-bottom:26px;justify-content:space-between;flex-wrap:wrap}footer button{background:none;border:none;font-size:12px;color:var(--cyan);padding:0}
+dialog{max-width:min(92vw,620px);color:var(--ink);padding:24px;overflow:auto}dialog::backdrop{background:#030810bb}dialog p{line-height:1.6;color:#d0dbe9}
+[hidden]{display:none!important}
+@media(max-width:1170px){.block{padding:0 12px}.presets{gap:3px}.presets button{padding:4px}.config{gap:6px;margin-left:12px;margin-right:12px}.head{padding:12px}.trio{gap:6px}.instruments{gap:12px}.wrap{gap:10px}}
+@media(max-width:990px){.controls{grid-template-columns:1fr 1.1fr;row-gap:16px}.block:last-child{grid-column:1/-1;border-left:0;flex-direction:row;align-items:end}.trio{flex:1}.instruments{grid-template-columns:1fr}#waves{grid-template-columns:repeat(5,1fr)}#waves button{flex-direction:row;font-size:12px}#waves button svg{width:38px}.tag{display:none}canvas{height:295px}}
+@media(max-width:700px){.wrap{min-height:66px;gap:8px}h1{font-size:16px;line-height:1.2}.wrap button{padding:8px}.wrap button span{display:none}#waves{grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 12px}#waves button{flex-direction:column;gap:3px;padding:6px 1px}#waves button svg{height:18px;width:46px}.controls{grid-template-columns:1fr;padding:12px 0}.block+.block{border:0;border-top:1px solid var(--line);padding-top:12px}.block:last-child{display:flex;flex-direction:column;align-items:stretch}.presets button{min-height:30px}.head{gap:6px;flex-wrap:wrap}.head h2{font-size:15px}.head .small{display:none}.measure{grid-template-columns:1fr 1fr;row-gap:12px}.measure div:nth-child(3){border:0}.reading{font-size:11px;gap:5px}.config{gap:7px}.legend{width:100%;order:3}.plot{margin:0 7px}canvas{height:235px}.tools{gap:3px}.tools button{padding:4px;min-width:26px}.logo{width:31px;height:31px}main{padding-top:12px;gap:12px}.logo svg{width:24px}.trio label{font-size:12px}.field input{font-size:14px}footer{justify-content:center;text-align:center}}
+@media(min-width:991px) and (max-height:830px){
+ .wrap{min-height:55px}main{padding-top:11px;gap:11px}
+ #waves{padding-bottom:10px}#waves button{padding:6px 2px;gap:3px}
+ .controls{padding:10px 0}.block{gap:5px}.head{min-height:40px;padding:9px 15px}.measure{margin:10px 0}
+ .config{margin-bottom:7px}canvas{height:clamp(195px,29vh,240px)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo"><svg width="28" height="28" viewBox="0 0 30 30" style="stroke-width:2.4"><path d="M2 20H8V7H17V23H24V12H28"/></svg></div>
+<h1>Waveform &amp; Harmonic Spectrum Lab</h1><span class="tag">ECE-102</span>
+<button id="reset" class="push" aria-label="Reset all" title="Reset all"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg><span>Reset all</span></button>
+<button id="help" aria-label="Lab guide" title="Lab guide"><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.3a2.35 2.35 0 1 1 3.4 2.1Q10 10 10 11.5M10 14v.2"/></svg><span>Lab guide</span></button>
+</div></header>
+<main>
+<section id="generator">
+<div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><h2>Function generator</h2><span id="levels" class="push small"></span></div>
+<div id="waves" role="group" aria-label="Waveform"></div>
+<div class="controls">
+<div class="block">
+<div class="row"><label for="freq" class="label">Frequency</label><div class="field"><input id="freq" type="number" min="0" step="any"><select id="unit" aria-label="Frequency unit"><option value="1">Hz</option><option value="1000">kHz</option><option value="1000000">MHz</option><option value="1000000000">GHz</option></select></div></div>
+<input id="fslide" type="range" min="-0.05" max="9" step="0.001" aria-label="Frequency, logarithmic scale">
+<div id="fp" class="presets"></div></div>
+<div class="block">
+<div class="row"><label class="label" for="duty" id="dlabel">Duty cycle</label><div class="field" id="dfield"><input type="number" min="0" max="100" step="any" id="duty">%</div></div>
+<input id="dslide" type="range" min="0" max="100" step="0.1" aria-label="Duty cycle">
+<div id="dp" class="presets"></div><div hidden id="unavailable"></div></div>
+<div class="block">
+<div class="trio">
+<label>Amplitude<span class="field"><input type="number" min="0" max="1000" step="0.1" id="amp">Vpp</span></label>
+<label id="offsetLabel"><span id="offsetName">Offset</span><span class="field"><input type="number" min="-1000" max="1000" step="0.1" id="offset">V</span></label>
+<label>Phase<span class="field"><input type="number" min="-360" max="360" step="1" id="phase">°</span></label>
+</div><div class="presets" id="vp"></div></div>
+</div></section>
+<div class="instruments">
+<section id="scope" class="instrument">
+<div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M1 13h4l3-9 6 16 3-10 2 3h4"/></svg><h2>Oscilloscope</h2><div class="tools" id="timeTools"></div></div>
+<div class="config"><select id="cycles" aria-label="Displayed cycles"><option value="1">1 cycle</option><option value="2">2 cycles</option><option value="3" selected>3 cycles</option><option value="5">5 cycles</option><option value="10">10 cycles</option><option value="manual" disabled>Manual</option></select>
+<select id="volts" aria-label="Vertical scale"><option value="0">Auto V/div</option></select><span id="divisions" class="push"></span></div>
+<div class="plot"><canvas tabindex="0" id="time" aria-label="Voltage versus time"></canvas><div class="reading" id="tread"></div></div>
+<div class="measure" id="tm"></div>
+</section>
+<section id="spectrum" class="instrument">
+<div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 20V9M9 20V3M15 20V12M21 20V6" stroke-width="3"/></svg><h2>Spectrum analyzer</h2><div class="tools" id="specTools"></div></div>
+<div class="config"><select id="axis" aria-label="Spectrum horizontal axis"><option value="n">Harmonic #</option><option value="f">Frequency</option></select><select id="mode" aria-label="Spectrum vertical axis"><option value="peak">V peak</option><option value="relative">% of H1</option><option>dBc</option><option>dBV</option><option value="angle">Phase (°)</option></select><select id="count" aria-label="Highest harmonic"></select><label><input type="checkbox" id="dc" checked>DC</label><label id="xl" title="Hold the frequency axis while changing generator frequency" hidden><input type="checkbox" id="lockX">Lock X</label><label title="Keep the current vertical scale while adjusting the signal"><input type="checkbox" id="lock">Lock Y</label></div>
+<div class="plot"><canvas tabindex="0" id="spec" aria-label="Harmonic spectrum"></canvas><div class="reading" id="sread"></div></div>
+<div class="measure" id="sm"></div>
+</section></div>
+<section><details open id="data"><summary class="head"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg><h2>Harmonic table</h2><div class="legend push"><span><i style="--color:var(--yellow)"></i>DC</span><span><i style="--color:var(--cyan)"></i>Fundamental</span><span><i style="--color:white"></i>Odd ≥ 3</span><span><i style="--color:var(--orange)"></i>Even</span></div></summary>
+<div class="tablewrap"><table><thead><tr><th>Component</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="note" id="basis"></div>
+</details></section>
+</main>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V1-15.41-12.27.2026</code><button id="source">View source ↗</button></footer>
+<dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
+<h3>Find the missing peaks</h3>
+<p>Reset, then move duty cycle from 50% to 25%. Look at H2 and H4. At 25%, every fourth harmonic cancels. Predict the pattern at 20% or 33⅓%, then try it. Compare 25% with 75% and watch the DC level.</p>
+<p>For a rectangular pulse, peak amplitude at harmonic n is 2 Vpp |sin(π n D)| / (π n), where D is the fraction of each period spent HIGH. The peak vanishes when n D is an integer.</p>
+<h3>Read the instruments</h3>
+<p>Choose Frequency on the spectrum, enable Lock X, and change the generator frequency to see peaks move. Auto restores the full range. The chart only plots harmonics through the selected limit. The DC bar shows magnitude. The table and DC mean show signed voltage. Lock Y to hold the vertical scale. A small triangle marks an off-scale peak.</p>
+<p>Hover or tap for a reading. Drag to pan and use the wheel or + and − to zoom horizontally. With a chart focused, use arrow keys to pan, + and − to zoom, and Home to restore the automatic view. The scope also pans vertically. Auto shows three cycles or the full harmonic range.</p>
+<h3>Set the generator</h3>
+<p>The frequency slider covers 1 Hz to 1 GHz plus DC. Type lower frequencies directly. At 0 Hz the output is the offset voltage alone. Offset is the midpoint of the voltage range. Phase advances the input waveform. Triangle symmetry sets the rising fraction, with ramps at the endpoints. The trapezoid uses equal edges lasting 40% of the shorter HIGH or LOW interval. Its duty is measured at mid-height.</p>
+<p>Rectified waves span the selected low and high voltages. Frequency and harmonic numbers refer to the input sine, so full-wave rectification gives two pulses per input cycle. Phase is measured against cosine. Relative levels are undefined when H1 is zero. dBV uses RMS voltage relative to 1 V. Log plots omit zeros.</p>
+<p>These are ideal Fourier series lines. The harmonic limit changes the display and table only. The scope and total RMS use the complete waveform.</p>
+</dialog>
+<dialog id="code"><div class="flex"><h2>HTML source</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div><textarea readonly aria-label="HTML source" style="width:100%;height:62vh;margin-top:15px;font:12px var(--mono);white-space:pre"></textarea></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), PI=Math.PI, TAU=PI*2, clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), fract=v=>v-Math.floor(v);
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const names=['Sine','Square','Pulse','Triangle','Saw up','Saw down','Trapezoid','Half-wave','Full-wave'];
+const defaults=()=>({wave:1,f:1000,d:.5,sym:.5,amp:5,offset:2.5,phase:0,N:20});
+let s=defaults();
+const num=(v,p=5)=>!Number.isFinite(v)?'—':String(+v.toPrecision(p));
+function eng(v,unit,p=4){
+ if(!Number.isFinite(v))return '—';
+ const k=v?clamp(Math.floor(Math.log10(Math.abs(+v.toPrecision(p)))/3),-5,4):0;
+ return num(v/10**(3*k),p)+' '+['f','p','n','µ','m','','k','M','G','T'][k+5]+unit
+}
+const hz=v=>eng(v,'Hz',5), sec=v=>eng(v,'s'), volt=v=>eng(v,'V');
+const label=n=>n?'H'+n:'DC', color=n=>n===0?'#ffda50':n===1?'#55defd':n%2?'#f4f8ff':'#ffab57';
+const pulse=w=>[1,2,6].includes(w), slope=w=>w>=3&&w<=5;
+const edge=(d,w)=>w===6?.4*Math.min(d,1-d):0;
+// Each normalized waveform runs from 0 to 1. Trapezoids are centered box averages of pulses.
+function shape(w,x,d,r){
+ x=fract(x);
+ if(w===0)return .5+.5*Math.sin(TAU*x);
+ if(slope(w))return r===1?x:r===0?1-x:x<r?x/r:(1-x)/(1-r);
+ if(w===7)return Math.max(0,Math.sin(TAU*x));
+ if(w===8)return Math.abs(Math.sin(TAU*x));
+ const e=edge(d,w);
+ if(!e)return +(x<d);
+ return x>1-e/2?.5-(1-x)/e:clamp(.5+Math.min(x,d-x)/e,0,1)
+}
+function signal(q){
+ const {wave:w,f,d,sym:r,amp:a,phase,offset}=q,lo=offset-a/2,shift=phase/360,e=edge(d,w);
+ let mean=.5,variance=1/8;
+ if(pulse(w)){mean=d;variance=d*(1-d)-e/3}
+ if(slope(w))variance=1/12;
+ if(w===7){mean=1/PI;variance=.25-mean*mean}
+ if(w===8){mean=2/PI;variance=.5-mean*mean}
+ const dc=f?offset+a*(mean-.5):offset,ac=f?a*Math.sqrt(Math.max(0,variance)):0;
+ const sample=t=>f?lo+a*shape(w,t+shift,d,r):offset;
+ // Complex peak phasor for cos(2π n f t + angle).
+ function harmonic(n){
+  if(!n)return {n,peak:Math.abs(dc),rms:Math.abs(dc),angle:null};
+  let re=0,im=0,k=TAU*n;
+  if(f&&a){
+   if(w===0&&n===1)im=-.5;
+   if(pulse(w)&&d>0&&d<1&&Math.abs(n*d-Math.round(n*d))>1e-12){
+    const b=PI*n*d,g=e?Math.sin(PI*n*e)/(PI*n*e):1;
+    const h=2*Math.sin(b)*g/(PI*n);
+    re=h*Math.cos(b);im=-h*Math.sin(b)
+   }
+   if(slope(w)){
+    if(r===0||r===1)im=(r===1?2:-2)/k;
+    else{
+     const b=PI*n*Math.min(r,1-r),g=-4*Math.sin(b)/(k*k*r*(1-r));
+     re=g*Math.sin(b);im=g*Math.cos(b)*(r>.5?-1:1)
+    }
+   }
+   if(w===7&&n===1)im=-.5;
+   if((w===7||w===8)&&n%2===0)re=(w===7?2:4)/(PI*(1-n*n))
+  }
+  const mag=Math.hypot(re,im),peak=mag<1e-14?0:mag*a;
+  let angle=360*(fract(Math.atan2(im,re)/TAU+n*shift+.5)-.5);
+  if(Math.abs(angle)<1e-8)angle=0;
+  if(Math.abs(Math.abs(angle)-180)<1e-8)angle=180;
+  return {n,peak,rms:peak/Math.SQRT2,angle:peak?angle:null}
+ }
+ const lines=Array.from({length:f?q.N+1:1},(_,n)=>harmonic(n));
+ const h1=lines[1]?.peak||0;
+ for(const h of lines){
+  h.rel=h1&&h.n?h.peak/h1:null;
+  h.db=h.rel===null?null:20*Math.log10(h.rel);
+  h.dbv=20*Math.log10(h.rms)
+ }
+ return {sample,dc,ac,rms:Math.hypot(dc,ac),lines,h1,lo,hi:lo+a,shift,e}
+}
+let model,frame=0,dirty=true;
+const time={id:'time',left:0,span:3,y:null},spec={id:'spec',left:-.5,span:21,scale:null};
+const checked=id=>$(id).checked, value=id=>$(id).value;
+function request(full=false){dirty||=full;if(!frame)frame=requestAnimationFrame(render)}
+function specFit(){$('lockX').checked=false;spec.left=checked('dc')?-.5:.5;spec.span=s.N+1-(checked('dc')?0:1)}
+function resetView(v){
+ if(v===time){time.left=0;time.span=3;time.y=null;$('cycles').value='3';$('volts').value=0}
+ else{specFit();spec.scale=null;$('lock').checked=false}
+ v.cursor=null;request()
+}
+function zoom(v,z,frac=.5){
+ if(!s.f&&v===spec)return;
+ const old=v.span;if(v===spec&&checked('lockX')){v.span=clamp(old*z,.01,1e12);v.left+=(old-v.span)*frac;request();return}
+ v.span=clamp(old*z,v===time?.01:2,v===time?20:s.N+Number(checked('dc')));
+ v.left+=(old-v.span)*frac;limit(v);request()
+}
+function limit(v){
+ if(v===spec){if(checked('lockX'))return;v.left=clamp(v.left,checked('dc')?-.5:.5,s.N+.5-v.span)}
+ else{v.left=clamp(v.left,-100,100);$('cycles').value=[1,2,3,5,10].includes(v.span)?v.span:'manual'}
+}
+function tools(v,id){
+ for(const [txt,title,fn] of [['−','Zoom out',()=>zoom(v,1.5)],['+','Zoom in',()=>zoom(v,1/1.5)],['Auto','Restore automatic view',()=>resetView(v)]]){
+  let b=document.createElement('button');b.textContent=txt;b.title=title;b.setAttribute('aria-label',v.id+' '+title);b.onclick=fn;$(id).append(b)
+ }
+}
+tools(time,'timeTools');tools(spec,'specTools');
+for(const n of [5,10,20,50,100,200,500,1000])$('count').add(new Option('H1–'+n,n));
+for(const v of [.001,.002,.005,.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500])$('volts').add(new Option(volt(v)+'/div',v));
+function buttons(id,items,fn){
+ items.forEach(([text,v])=>{let b=document.createElement('button');b.textContent=text;b.onclick=()=>fn(v);b.param=v;$(id).append(b)})
+}
+buttons('waves',names.map((n,i)=>[n,i]),w=>{
+ s.wave=w;if(w===1)s.d=.5;if(w===2&&s.d===.5)s.d=.25;
+ if(slope(w))s.sym=w===3?.5:w===4?1:0;
+ time.y=null;sync()
+});
+[...$('waves').children].forEach((b,w)=>{
+ let path='',r=w===4?1:w===5?0:.5;
+ for(let j=0;j<=240;j++){
+  const x=j/240*1.75+.125;
+  let y=shape(w,x,w===2?.25:.5,r);
+  path+=(j?'L':'M')+(1+j*.24).toFixed(2)+' '+(22-20*y).toFixed(2)
+ }
+ b.innerHTML='<svg viewBox="0 0 60 24" aria-hidden="true"><path d="'+path+'"/></svg>'+names[w];
+ b.title=['Sine','Square · 50%','Rectangular pulse','Triangle','Rising sawtooth','Falling sawtooth','Trapezoid','Half-wave rectified sine','Full-wave rectified sine'][w]
+});
+function setFreq(f,keep=false){
+ f=clamp(f,0,1e9);
+ if(s.f&&f&&checked('lockX')){
+  const ratio=s.f/f;
+  spec.left=clamp(spec.left*ratio,-1e12,1e12);
+  spec.span=clamp(spec.span*ratio,1e-6,1e12)
+ }
+ if(!f)$('lockX').checked=false;
+ if(Boolean(s.f)!==Boolean(f)){time.y=null;specFit();spec.scale=null;$('lock').checked=false}
+ s.f=clamp(f,0,1e9);sync(keep?'freq':null)
+}
+buttons('fp',[['DC',0],['1 Hz',1],['1 kHz',1e3],['1 MHz',1e6],['1 GHz',1e9]],v=>setFreq(v));
+function duty(d,keep=false){
+ if(slope(s.wave)){s.sym=d;s.wave=d===1?4:d===0?5:3}
+ else if(pulse(s.wave)){s.d=d;if(s.wave!==6)s.wave=d===.5?1:2}
+ sync(keep?'duty':null)
+}
+buttons('dp',[['0',0],['10',.1],['20',.2],['25',.25],['33⅓',1/3],['50',.5],['66⅔',2/3],['75',.75],['90',.9],['100',1]],v=>duty(v));
+buttons('vp',[['0–3.3 V',[3.3,1.65]],['0–5 V',[5,2.5]],['±1 V',[2,0]],['±2.5 V',[5,0]],['±5 V',[10,0]]],([a,o])=>{s.amp=a;s.offset=o;time.y=null;sync()});
+function pressed(id,test){for(const b of $(id).children)b.setAttribute('aria-pressed',test(b.param))}
+function sync(keep){
+ const w=s.wave,d=slope(w)?s.sym:s.d,active=!!s.f&&(pulse(w)||slope(w));
+ pressed('waves',i=>i===w);pressed('fp',v=>s.f===v);pressed('dp',v=>d===v);pressed('vp',([a,o])=>s.amp===a&&s.offset===o);
+ if(keep!=='freq'){
+  const u=s.f>=1e9?1e9:s.f>=1e6?1e6:s.f>=1e3?1e3:1;
+  $('unit').value=u;$('freq').value=num(s.f/u,12)
+ }
+ $('freq').max=1e9/+value('unit');
+ if(keep!=='duty')$('duty').value=num(d*100,7);
+ for(const id of ['amp','offset','phase'])if(keep!==id)$(id).value=s[id];
+ $('offsetName').textContent=s.f?'Offset':'DC level';
+ for(const id of ['amp','phase','cycles'])$(id).disabled=!s.f;
+ $('lockX').disabled=!s.f;$('vp').hidden=!s.f;
+ $('fslide').value=s.f?Math.max(0,Math.log10(s.f)):-.05;
+ $('dslide').value=d*100;
+ for(const id of ['fslide','dslide']){
+  const el=$(id);el.style.setProperty('--pos',(el.value-el.min)/(el.max-el.min)*100+'%');
+  el.setAttribute('aria-valuetext',id==='fslide'?hz(s.f):num(d*100)+' percent')
+ }
+ $('dlabel').textContent=slope(w)?'Symmetry · rise %':'Duty cycle';
+ $('dslide').setAttribute('aria-label',$('dlabel').textContent);
+ for(const id of ['dfield','dp','dslide'])$(id).hidden=!active;
+ $('unavailable').hidden=active;$('unavailable').textContent=s.f?'Choose a pulse or trapezoid to adjust duty cycle.':'DC mode holds the output at the selected DC level.';
+ $('count').value=s.N;request(true)
+}
+for(const id of ['freq','amp','offset','phase','duty']){
+ const el=$(id);
+ function apply(commit){
+  if(!el.value||!Number.isFinite(+el.value)){if(commit)sync();return}
+  if(!commit&&(+el.value<+el.min||+el.value>+el.max))return;
+  const v=clamp(+el.value,+el.min,+el.max);
+  if(id==='freq')setFreq(v*+value('unit'),true);
+  else if(id==='duty')duty(v/100,!commit);
+  else{s[id]=v;sync(commit?null:id)}
+  if(commit&&id==='freq')el.value=v
+ }
+ el.oninput=()=>apply(false);el.onchange=()=>apply(true);el.onblur=()=>{if(!el.value)sync()};
+ el.onkeydown=e=>{if(e.key==='Enter')el.blur()}
+}
+$('unit').onchange=()=>{const u=+value('unit');setFreq(+value('freq')*u,true);$('freq').value=num(s.f/u,12)};
+$('fslide').oninput=e=>setFreq(+e.target.value<0?0:+(10**+e.target.value).toPrecision(5));
+$('dslide').oninput=e=>duty(+e.target.value/100);
+$('cycles').onchange=e=>{time.span=+e.target.value;time.left=0;request()};
+$('volts').onchange=()=>{time.y=null;request()};
+$('axis').onchange=()=>{$('xl').hidden=value('axis')!=='f';specFit();request()};
+$('lockX').onchange=()=>{if(!checked('lockX'))specFit();request()};
+$('count').onchange=e=>{s.N=+e.target.value;specFit();request(true)};
+$('dc').onchange=()=>{specFit();request()};
+$('mode').onchange=()=>{spec.scale=null;$('lock').checked=false;request()};
+$('lock').onchange=()=>{spec.scale=null;request()};
+$('help').onclick=()=>$('guide').showModal();
+$('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
+$('reset').onclick=()=>{
+ s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ resetView(time);resetView(spec);sync()
+};
+function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
+const db=v=>v===-Infinity?'−∞':v===null?'—':v.toFixed(2);
+const degree=v=>v===null?'—':num(v,5)+'°';
+const pct=v=>v===null?'—':num(v*100,5)+'%';
+function table(){
+ const rows=model.lines.map(h=>{
+  let n=h.n;
+  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'">'+label(n)+'</td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
+ });
+ $('rows').innerHTML=rows.join('');
+ $('basis').textContent=(s.wave===8&&s.f?'Full-wave output repeats at '+hz(2*s.f)+'. H1 refers to the input. ':'')+'DC is signed in the table. Phase uses a cosine reference. A dash means the value is undefined.'
+}
+$('data').ontoggle=()=>{if(model&&$('data').open)table()};
+function update(){
+ model=signal(s);
+ const {dc,ac,rms,h1,lo,hi}=model,T=1/s.f;
+ $('levels').textContent=s.f?volt(lo)+' to '+volt(hi)+'  ·  '+hz(s.f):'DC  ·  '+volt(dc);
+ let pair=pulse(s.wave)?[s.d*T,(1-s.d)*T]:slope(s.wave)?[s.sym*T,(1-s.sym)*T]:null;
+ measure('tm',[['Input period',sec(T)],['Vpp',volt(ac?s.amp:0)],...(!pair||!s.f?[['Minimum',volt(ac?lo:dc)],['Maximum',volt(ac?hi:dc)]]:[[pulse(s.wave)?'High time':'Rise time',sec(pair[0])],[pulse(s.wave)?'Low time':'Fall time',sec(pair[1])]])]);
+ measure('sm',[['DC mean',volt(dc)],['H1 peak',volt(h1)],['AC RMS',volt(ac)],['Total RMS',volt(rms)]]);
+ if($('data').open)table()
+}
+function nice(x){
+ let k=10**Math.floor(Math.log10(x||1));
+ return ([1,1.25,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*k>=x)||10)*k
+}
+// Chart coordinates are in cycles or harmonic orders. Scale by f only at the display boundary.
+function chart(v,y0,y1,ny,fmt){
+ const c=$(v.id),W=c.clientWidth,H=c.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
+ if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+ const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ g.font='11px monospace';g.textBaseline='middle';
+ const ticks=Array.from({length:ny+1},(_,i)=>fmt(y0+i*(y1-y0)/ny));
+ const L=10+Math.max(...ticks.map(t=>g.measureText(t).width)),R=W-19,U=20,B=H-32,w=R-L,h=B-U;
+ const X=x=>L+w*(x-v.left)/v.span,Y=y=>B-h*(y-y0)/(y1-y0);
+ function line(x,y,x2,y2,col='#243243',width=1,dash=[]){
+  g.strokeStyle=col;g.lineWidth=width;g.setLineDash(dash);g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();g.setLineDash([])
+ }
+ function text(msg,x,y,col='#a9bdd0',align='center'){
+  g.fillStyle=col;g.textAlign=align;g.fillText(msg,x,y)
+ }
+ function xtick(x,t,grid=true){
+  if(grid)line(x,U,x,B);
+  const half=g.measureText(t).width/2;
+  text(t,clamp(x,half+3,W-half-3),B+17)
+ }
+ for(let i=0;i<=ny;i++){
+  const y=B-i*h/ny;line(L,y,R,y);text(ticks[i],L-7,y,undefined,'right')
+ }
+ if(y0<0&&y1>0)line(L,Y(0),R,Y(0),'#677787',1,[4,4]);
+ function clip(){g.save();g.beginPath();g.rect(L,U-1,w,h+2);g.clip()}
+ function cursor(x,y,col){
+  if(x<L||x>R)return;
+  line(x,U,x,B,'#a7c0d8',1,[3,3]);
+  if(y>=U&&y<=B){line(L,y,R,y,'#a7c0d8',1,[3,3]);g.beginPath();g.arc(x,y,4,0,TAU);g.fillStyle='#071220';g.fill();g.lineWidth=2;g.strokeStyle=col;g.stroke()}
+ }
+ v.geom={w,h,L,U,B,R,y0,y1};
+ return {g,X,Y,line,text,xtick,clip,cursor,...v.geom}
+}
+function drawTime(){
+ const {sample,lo,hi,dc,ac,shift,e}=model;
+ const div=+value('volts')||nice((ac?s.amp:Math.max(1,Math.abs(dc)))/6);
+ const mid=time.y??(ac?s.offset:dc),span=time.span,left=time.left;
+ const {g,X,Y,line,xtick,clip,cursor,L,R,U,B,w}=chart(time,mid-4*div,mid+4*div,8,t=>volt(Math.abs(t)<div*1e-9?0:t));
+ const seconds=s.f?1/s.f:.001;
+ $('divisions').textContent=sec(span*seconds/10)+'/div · '+volt(div)+'/div';
+ for(let i=0;i<=10;i++){
+  let x=left+i*span/10,px=X(x);line(px,U,px,B);
+  if(i%(w>800?1:w>430?2:5)===0)xtick(px,sec(Math.abs(x)<1e-10?0:x*seconds),false);
+  for(let j=1;j<5;j++){let u=px+w*j/50;line(u,(U+B)/2-2,u,(B+U)/2+2,'#415166')}
+ }
+ const yellow='#ffda50';
+ clip();
+ g.strokeStyle=yellow;g.lineWidth=2.25;g.lineJoin='round';g.beginPath();
+ // Include both sides of discontinuities, even for pulses narrower than one pixel.
+ const wv=s.wave;
+ if(!ac){g.moveTo(L,Y(dc));g.lineTo(R,Y(dc))}
+ else if(pulse(wv)||slope(wv)){
+  const knots=pulse(wv)?[[-e/2,0],[e/2,1],[s.d-e/2,1],[s.d+e/2,0]]:[[0,0],[s.sym,1],[1,0]];
+  for(let k=Math.floor(left+shift)-1;k<=Math.ceil(left+span+shift)+1;k++)
+   for(const [x,y] of knots)g.lineTo(X(k-shift+x),Y(y?hi:lo))
+ }else for(let j=0;j<=2*w;j++)g.lineTo(L+j/2,Y(sample(left+j*span/(2*w))));
+ g.shadowColor='#ffd00038';g.shadowBlur=5;g.stroke();g.restore();
+ let read=s.f?hz(s.f)+'  ·  '+names[wv]+(pulse(wv)?'  ·  '+num(100*s.d)+'% duty':slope(wv)?'  ·  '+num(s.sym*100)+'% rise':''):'Constant voltage  ·  '+volt(dc);
+ if(time.cursor!=null){
+  const t=left+time.cursor*span,y=sample(t);cursor(X(t),Y(y),yellow);read='t = '+sec(t*seconds)+'   ·   V = '+volt(y)
+ }
+ $('tread').textContent=read
+}
+function drawSpectrum(){
+ const mode=value('mode'),freq=value('axis')==='f',log=mode==='dBc'||mode==='dBV',angle=mode==='angle',relative=mode==='relative'||mode==='dBc';
+ const show=checked('dc'),all=model.lines.slice(show?0:1);
+ function val(h){return mode==='peak'?h.peak:mode==='relative'?h.rel==null?null:100*h.rel:mode==='dBc'?h.db:mode==='dBV'?h.dbv:h.angle}
+ const max=all.reduce((m,h)=>Math.max(m,val(h)??0),0);
+ let y1=angle?180:log?Math.ceil(max/10)*10:nice((max||1)*1.05),y0=angle?-180:log?y1-100:0;
+ if(checked('lock')){spec.scale??=[y0,y1];[y0,y1]=spec.scale}
+ const fmt=v=>angle?num(v)+'°':mode==='peak'?volt(v):num(v)+(log?' dB':'%');
+ const {g,X,Y,line,text,xtick,clip,cursor,L,R,U,B,w}=chart(spec,y0,y1,angle?4:5,fmt);
+ const step=w/spec.span,bar=clamp(step*.38,1,18);
+ const low=Math.max(show?0:1,Math.ceil(spec.left)),high=Math.min(s.f?s.N:0,Math.floor(spec.left+spec.span));
+ const compact=!freq&&step<23&&high<=99;
+ const spacing=Math.max(1,Math.ceil((freq?77:compact?16:high>99?37:23)/step)),tick=spacing<=2?spacing:Math.ceil(nice(spacing));
+ if(freq&&checked('lockX')){
+  const divs=Math.max(2,Math.floor(w/93));
+  for(let i=0;i<=divs;i++){
+   const x=spec.left+i*spec.span/divs;
+   xtick(X(x),hz(x*s.f))
+  }
+ }else for(let n=low;n<=high;n++){
+  if(n%tick===0||n===0)xtick(X(n),freq?hz(n*s.f):compact&&n?String(n):label(n));
+  else if(step>10)line(X(n),U,X(n),B,'#192635')
+ }
+ const base=Y(angle?0:y0);
+ if(angle)line(L,base,R,base,'#697b8c');
+ let nonzero=false;
+ clip();
+ for(let n=low;n<=high;n++){
+  const h=model.lines[n],v=val(h),x=X(n),col=color(n);
+  if(!Number.isFinite(v)||!h.peak)continue;
+  nonzero=true;
+  const top=clamp(Y(v),U,B);
+  g.fillStyle=col;
+  if(v>=y0&&v<=y1){
+   if(angle||bar<3)line(x,base,x,top,col,Math.min(3,bar));
+   else{
+    const grad=g.createLinearGradient(0,top,0,B);grad.addColorStop(0,col);grad.addColorStop(1,col+'85');
+    g.fillStyle=grad;g.fillRect(x-bar/2,top,bar,base-top);
+    g.fillStyle=col;g.fillRect(x-bar/2,top,bar,2)
+   }
+   if(angle||bar<3){g.beginPath();g.arc(x,top,Math.min(3,step*.3),0,TAU);g.fill()}
+  }else{
+   const dir=v>y1?1:-1;
+   line(x,base,x,top,col,bar);
+   g.beginPath();g.moveTo(x,top);g.lineTo(x-5,top+dir*8);g.lineTo(x+5,top+dir*8);g.fillStyle='#fff';g.fill()
+  }
+ }
+ g.restore();
+ if(!freq&&tick>1&&step>10&&high<=50&&!angle){
+  for(let n=low;n<=high;n++){
+   const h=model.lines[n],v=val(h);
+   if(h.peak&&Number.isFinite(v)&&Y(v)<B&&Y(v)>=U)text(label(n),X(n),Y(v)-9,color(n))
+  }
+ }
+ if(!nonzero)text(relative&&!model.h1?'H1 is zero · no relative scale':!s.f&&!show?'DC hidden':'No components in view',(L+R)/2,(U+B)/2);
+ let read='';
+ if(checked('lockX')&&spec.cursor!=null&&Math.abs((spec.left+spec.cursor*spec.span)-clamp(Math.round(spec.left+spec.cursor*spec.span),low,high))*step>30){
+  const x=spec.left+spec.cursor*spec.span;cursor(X(x),NaN,'');read=hz(x*s.f)+' · no nearby line'
+ }else if(spec.cursor!=null&&high>=low){
+  const n=clamp(Math.round(spec.left+spec.cursor*spec.span),low,high),h=model.lines[n],v=val(h);
+  cursor(X(n),Number.isFinite(v)?Y(v):NaN,color(n));
+  read=label(n)+' · '+hz(n*s.f)+' · '+volt(n?h.peak:model.dc)+(n?' pk · '+(h.db===null?'—':db(h.db)+' dBc')+' · '+degree(h.angle):' mean')
+ }else if(checked('lockX'))read='Fixed span · showing up to H'+s.N+' · Auto to fit';
+ else if(!s.f||!model.ac)read='Constant output · no AC harmonics';
+ else if(angle)read='Cosine reference · zero amplitudes omitted';
+ else if(relative&&!model.h1)read='Select V peak or dBV for absolute levels';
+ else if(pulse(s.wave)){
+  const nulls=model.lines.filter(h=>h.n&&!h.peak).map(h=>label(h.n));
+  read=nulls.length?'Missing: '+nulls.slice(0,5).join(', ')+(nulls.length>5?', …':''):'All H1–H'+s.N+' present'
+ }else read=['H1 only','','','Odd harmonics · 1/n²','All harmonics · 1/n','All harmonics · 1/n','','H1 + even harmonics','Even harmonics · output at '+hz(s.f*2)][s.wave];
+ $('sread').textContent=read
+}
+function render(){
+ frame=0;if(dirty){update();dirty=false}drawTime();drawSpectrum()
+}
+for(const v of [time,spec]){
+ const c=$(v.id);
+ let drag=null;
+ function pos(e){return clamp((e.clientX-c.getBoundingClientRect().left-v.geom.L)/v.geom.w,0,1)}
+ c.onwheel=e=>{e.preventDefault();zoom(v,e.deltaY>0?1.18:1/1.18,pos(e))};
+ c.onpointerdown=e=>{
+  if(e.button!==0)return;
+  c.setPointerCapture(e.pointerId);v.cursor=pos(e);
+  drag={x:e.clientX,y:e.clientY,left:v.left,mid:(v.geom.y0+v.geom.y1)/2};request()
+ };
+ c.onpointermove=e=>{
+  v.cursor=pos(e);
+  if(drag){
+   const {w,h,y0,y1}=v.geom;
+   v.left=drag.left-(e.clientX-drag.x)*v.span/w;limit(v);
+   if(v===time&&Math.abs(e.clientY-drag.y)>2)v.y=drag.mid+(e.clientY-drag.y)*(y1-y0)/h
+  }
+  request()
+ };
+ c.onlostpointercapture=()=>drag=null;
+ c.onpointerleave=e=>{if(e.pointerType!=='touch'){v.cursor=null;request()}};
+ c.ondblclick=()=>resetView(v);
+ c.onkeydown=e=>{
+  if(e.key==='Home'||e.key==='0')resetView(v);
+  else if(['+','=','-'].includes(e.key))zoom(v,e.key==='-'?1.5:1/1.5);
+  else if(['ArrowLeft','ArrowRight'].includes(e.key)){v.left+=(e.key==='ArrowRight'?1:-1)*v.span*.1;limit(v)}
+  else if(v===time&&['ArrowUp','ArrowDown'].includes(e.key)){let {y0,y1}=v.geom;v.y=(y1+y0)/2+(e.key==='ArrowUp'?1:-1)*(y1-y0)/8}
+  else return;
+  e.preventDefault();request()
+ };
+ new ResizeObserver(()=>request()).observe(c)
+}
+sync()
+</script>
+</body>
+</html>
