@@ -20,6 +20,8 @@ A scope shows how voltage changes over time. A spectrum analyzer shows how much 
 
 Chris Athanas built this lab as an ECE-102 learning project. An important part of learning by building was deciding what each instrument should report, predicting a result by hand and checking the implementation against that prediction. The student experiments use the same approach.
 
+Dev link: https://chatgpt.com/g/g-p-6b3172f7e8f88191a35ee6be054d3650-ece-102-duty-cycle-fourier-analysis-simulator/c/6b317504-c008-83ea-b15b-9682df8a0551
+
 ## Getting started
 
 - **Online** — Open the [GitHub Pages lab](https://realityexpander.github.io/ECE-102-Waveform-Harmonic-Spectrum-Lab/) in a modern browser with JavaScript enabled.
