@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V5</title>
+<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V6</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--panel:#121c29;--field:#0b1420;--line:#2b394b;--muted:#acbdd1;--ink:#f3f7fc;--yellow:#ffda50;--cyan:#55defd;--orange:#ffab57;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -213,6 +213,63 @@ button:disabled{opacity:.45;cursor:default}
  #tune .field input{width:104px}
  #tune .flex{gap:5px}
 }
+#rotor{--accent:var(--cyan);scroll-margin-top:10px}
+#rotor .head{flex-wrap:wrap}
+#rotor .head h2{margin-right:6px}
+#rotor .head .legend{font-size:12px}
+#rotor .legend i{height:0;width:20px;border-top:2px solid var(--color);border-radius:0}
+#rotor .legend .dash{border-top-style:dashed}
+#rotor label,#rotor .flex{display:flex;gap:6px;align-items:center;font-size:13px}
+#rotor label{cursor:pointer}
+#rotor .flex{flex-wrap:wrap}
+#rotor button{padding:6px 10px;min-height:31px}
+#rotor select{min-height:31px}
+#jumpRotor{color:var(--cyan);font-size:12px;padding:5px 9px}
+#runRotor{background:var(--cyan);color:#06121f;border-color:var(--cyan);width:100px}
+#runRotor:hover{background:#aff2ff}
+#runRotor svg{stroke:none;fill:currentColor;width:14px;height:14px}
+#rotor .spinControls{gap:9px 17px;padding:0 17px 12px}
+#spinN{min-width:53px;text-align:center;font:bold 14px var(--mono);color:var(--cyan)}
+#rotor #spinFocus{color:var(--orange);font:600 13px var(--mono)}
+#rotor .plot{margin:0 14px}
+#spinChart{height:clamp(320px,29vw,425px);background:#060e17;touch-action:pan-y}
+#rotor .scrub{display:flex;align-items:center;gap:12px;padding:8px 15px;background:#0a131e;border-top:1px solid var(--line)}
+#spinPos{--c:var(--cyan);flex:1;min-width:50px}
+#spinAngle,#spinTime{font:600 14px var(--mono);white-space:nowrap}
+#spinAngle{color:var(--cyan);width:65px;text-align:right}
+#spinTime{width:103px;text-align:right}
+#spinMetrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#spinMetrics div:nth-child(3) b{color:var(--cyan)}
+#spinMetrics div:nth-child(4) b{color:var(--yellow)}
+#spinMetrics div:last-child b{color:var(--orange)}
+#spinInfo{padding:10px 17px;line-height:1.55;border-top:1px solid var(--line);font-size:13px;color:#cfdeec}
+#spinEquation{color:var(--ink);font:13px/1.7 var(--mono);overflow-wrap:anywhere}
+#rotor .spinChecks{gap:12px;margin-left:auto}
+#rotor .spinGuide{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#spinInfo summary{color:var(--cyan);white-space:nowrap}
+#spinInfo details[open] summary:after{display:inline-block}
+#spinInfo p{max-width:95ch;margin:8px 0 0}
+#spinHint{color:var(--orange)}
+@media(max-width:900px){
+ #rotor .spinChecks{margin-left:0}
+ #rotor .spinControls{gap:9px 12px}
+ #rotor .legend{margin-left:0}
+}
+@media(max-width:680px){
+ #spinChart{height:505px}
+ #rotor .plot{margin:0 7px}
+ #rotor .spinControls{padding:0 10px 10px;gap:8px 12px}
+ #rotor .scrub{flex-wrap:wrap;gap:5px;padding:8px 10px}
+ #spinPos{order:3;flex-basis:100%}
+ #spinTime{margin-left:auto}
+ #rotor .legend{gap:9px}
+ #rotor .legend i{width:13px}
+ #spinMetrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+ #spinMetrics div:last-child{grid-column:1/-1;border:0}
+ #spinInfo{padding:10px}
+ #rotor .spinGuide{display:block}
+ #rotor button{padding:6px 8px}
+}
 </style>
 </head>
 <body>
@@ -258,7 +315,7 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 <section id="series" aria-label="Fourier reconstruction">
 <div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 4h16v3M3 4l9 8-9 8h16v-3"/></svg>
-<h2>Fourier reconstruction</h2>
+<h2>Fourier reconstruction</h2><button id="jumpRotor" aria-controls="rotor">Rotating phasors ↓</button>
 <div class="flex push"><span><i></i>Original</span><label><input type="checkbox" checked id="showSum"><i></i>Show sum on scope</label></div></div>
 <div id="tune" role="group" aria-label="Harmonic amplitude and phase">
 <div>
@@ -317,6 +374,36 @@ button:disabled{opacity:.45;cursor:default}
 <p>RMS error includes the source above N plus the difference between corresponding terms through N. Each order contributes (Aₙ² + Bₙ² − 2AₙBₙ cos(θₙ − φₙ))/2 to the mean squared error. DC is shared and cancels in the difference.</p>
 </details>
 </section></div>
+<section id="rotor" aria-labelledby="spinHeading">
+<div class="head">
+<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10" cy="14" r="8"/><circle cx="17" cy="10" r="5"/><path d="M10 14l7-4 2-4"/></svg>
+<h2 id="spinHeading">Rotating phasors</h2>
+<div class="legend push"><span><i style="--color:var(--cyan)"></i>Sum</span><span><i class="dash" style="--color:var(--yellow)"></i>Source</span><span><i style="--color:var(--orange)"></i>Selected vector</span></div>
+</div>
+<div class="flex spinControls">
+<div class="flex"><button id="runRotor"><svg viewBox="0 0 16 16"><path d="M3 1L15 8L3 15Z"/></svg>Rotate</button>
+<button id="spinZero" title="Return to the start of the cycle">0°</button>
+<button id="spinBack" aria-label="Step back 5 degrees">−5°</button><button id="spinNext" aria-label="Step forward 5 degrees">+5°</button></div>
+<label>Speed <select id="spinSpeed" aria-label="Animation time per input cycle"><option value="2">2 s / cycle</option><option value="4">4 s / cycle</option><option value="8" selected>8 s / cycle</option><option value="16">16 s / cycle</option><option value="32">32 s / cycle</option><option value="120">120 s / cycle</option></select></label>
+<div class="flex"><button id="spinLess" aria-label="Lower reconstruction order">−</button><output id="spinN">N = 5</output><button id="spinMore" aria-label="Raise reconstruction order">+</button></div>
+<label>Follow <select id="spinFocus" aria-label="Harmonic to follow"></select></label>
+<div class="flex spinChecks"><label><input id="spinCircles" type="checkbox" checked>Orbits</label><label><input id="spinTags" type="checkbox" checked>Labels</label><label><input id="spinOriginal" type="checkbox" checked>Source</label></div>
+</div>
+<div class="plot">
+<canvas id="spinChart" tabindex="0" aria-label="Rotating phasors and one cycle of the waveform. Space toggles rotation. Left and right step by five degrees."></canvas>
+<div class="scrub"><label for="spinPos">Input phase</label><output id="spinAngle">30°</output><input id="spinPos" type="range" min="0" max="360" step="0.01" value="30" aria-label="Input cycle position in degrees"><output id="spinTime"></output></div>
+</div>
+<div class="measure" id="spinMetrics">
+<div>DC mean<b id="spinMean"></b></div><div>AC projection<b id="spinAC"></b></div><div>Sum voltage<b id="spinSum"></b></div><div>Source voltage<b id="spinSource"></b></div><div><span id="spinSelected">Selected</span><b id="spinValue"></b></div>
+</div>
+<div id="spinInfo"><div class="spinGuide"><div id="spinEquation"></div><button id="spinEdit">Edit harmonic ↑</button></div>
+<div id="spinHint"></div>
+<details id="spinLearn"><summary>How to read the vectors</summary>
+<p>Start at the center, which represents the DC mean. Each arrow begins at the tip of the previous one. Length is peak voltage. H3 makes three turns per input cycle, H5 makes five, and so on. The diagram rotates the cosine axis to point up, so the tip height reads directly as voltage. Positive angles turn counterclockwise.</p>
+<p>Follow the dotted line to the cyan trace. The moving dot equals DC plus the vertical contributions of all enabled vectors. Select a harmonic to see its contribution in orange. Its starting phase includes the generator and any edits. Near a jump, the finite sum can differ from the yellow source.</p>
+<p>Drag the phase slider or the waveform to scrub. With the diagram focused, use Space to run or pause, the arrow keys to step, and Home to return to 0°. The speed menu changes viewing time only. The time next to the slider is signal time. The N buttons share the reconstruction order above.</p>
+</details></div>
+</section>
 <section id="inspect">
 <div class="head"><h2>Source harmonic inspector</h2>
 <div class="flex"><button id="prev" aria-label="Previous component">‹</button><select id="pick" aria-label="Selected component"></select><button id="next" aria-label="Next component">›</button></div>
@@ -331,8 +418,11 @@ button:disabled{opacity:.45;cursor:default}
 <div class="note" id="basis"></div>
 </details></section>
 </main>
-<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V5-16.29-12.27.2026</code><button id="source">View source ↗</button></footer>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V6-16.38-12.27.2026</code><button id="source">View source ↗</button></footer>
 <dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
+<h3>Watch the sum form</h3>
+<p>Choose Rotating phasors below the scope, then Rotate. Select H3 under Follow and watch it turn three times per input cycle. The vertical projection of each vector adds to the DC mean. Their final tip tracks the cyan waveform. The dashed yellow trace is the original signal.</p>
+<p>Pause at 90° with the default square wave and N = 5. H1 and H5 point up, and H3 points down. Lower N to 2 and then raise it to 3 to see what H3 subtracts. Try changing its phase by 180° and repeat. Rotation advances signal time independently of Play, which adds orders to the sum.</p>
 <h3>Change one harmonic</h3>
 <p>Use Edit harmonic, click a spectrum position, or select a table row. Adjust peak volts and phase shift under Fourier reconstruction. Editing pauses playback, shows the sum and enables the term, raising N if needed. Selecting alone leaves the sum unchanged.</p>
 <p>The yellow dashed phasor shows the source and the solid cyan phasor shows your setting. Right is 0°, up is +90°. The longer vector sets the scale. The scope and table show what enters the sum after muting and the cutoff. The analyzer and dashed scope overlay keep the original values.</p>
@@ -556,7 +646,7 @@ $('lock').onchange=()=>{spec.scale=null;request()};
 $('help').onclick=()=>$('guide').showModal();
 $('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
 $('reset').onclick=()=>{
- edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ resetRotor();edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
  resetView(time);resetView(spec);sync()
 };
 function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
@@ -1206,8 +1296,267 @@ function drawSpectrum(){
  }else read=['H1 only','','','Odd harmonics · 1/n²','All harmonics · 1/n','All harmonics · 1/n','','H1 + even harmonics','Even harmonics · output at '+hz(s.f*2)][s.wave];
  $('sread').textContent=read
 }
+// Rotation has an independent clock. u is a fraction of an input period.
+const rotor={u:1/12,running:false,stamp:0,raf:0,layout:null,series:null,drag:null};
+const spinCanvas=$('spinChart'),spinIcon=$('runRotor').innerHTML;
+const spinBase=document.createElement('canvas'),spinTrace=document.createElement('canvas');
+const spinInk='#55defd',spinGold='#ffda50',spinOrange='#ffab57',spinWhite='#edf5ff';
+function spinText(id,str){if($(id).textContent!==str)$(id).textContent=str}
+function spinVoltage(v,ref){return volt(Math.abs(v)<ref*1e-12?0:v)}
+function spinLine(g,x,y,xx,yy,col,width=1,dash=[]){
+ g.strokeStyle=col;g.lineWidth=width;g.setLineDash(dash);
+ g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke();g.setLineDash([])
+}
+function spinDot(g,x,y,r,col,edge){
+ g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=col;g.fill();
+ if(edge){g.lineWidth=1.6;g.strokeStyle=edge;g.stroke()}
+}
+function spinWrite(g,str,x,y,col,align='center',font='12px monospace'){
+ g.font=font;g.fillStyle=col;g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y)
+}
+function fitSpinCanvas(canvas,w,h,d){
+ canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+ const g=canvas.getContext('2d');g.setTransform(d,0,0,d,0,0);return g
+}
+function buildSpinBackground(){
+ const w=spinCanvas.clientWidth,h=spinCanvas.clientHeight,d=Math.min(2.5,devicePixelRatio||1);
+ if(!w||!h)return;
+ const small=w<615,split=small?247:Math.min(w*.37,h*1.23);
+ const cx=small?w/2:split/2,cy=small?split/2+4:h/2+4;
+ const radius=small?Math.min(95,w*.38):Math.min(split/2-26,h/2-36);
+ const left=small?66:split+74,right=w-(small?16:25);
+ const top=small?split+35:34,bottom=h-34,mid=(top+bottom)/2;
+ const reach=series.terms.reduce((v,t)=>v+t.peak,0);
+ const extent=Math.max(reach,checked('spinOriginal')&&model.ac?Math.max(Math.abs(model.lo-model.dc),Math.abs(model.hi-model.dc)):0)||1;
+ const bound=2*nice(extent/2);
+ const scale=radius/bound,ys=small?(bottom-top)*.47/bound:scale;
+ const y=v=>mid-(v-model.dc)*ys,x=u=>left+u*(right-left);
+ // On wide screens the diagram and the trace share a DC line and voltage scale.
+ const origin=small?cy:mid;
+ const layer=fitSpinCanvas(spinCanvas,w,h,d);
+ const g=fitSpinCanvas(spinBase,w,h,d),lit=fitSpinCanvas(spinTrace,w,h,d);
+ rotor.layout={w,h,d,cx,cy:origin,radius,scale,left,right,top,bottom,mid,x,y,small,layer,bound};
+ g.fillStyle='#060e17';g.fillRect(0,0,w,h);
+ if(small)spinLine(g,0,split,w,split,'#34465d');
+ else spinLine(g,split,8,split,h-8,'#34465d');
+ spinWrite(g,series.terms.length+' vector'+(series.terms.length===1?'':'s')+'  ·  0° up',cx,16,'#c0d2e4');
+ spinLine(g,cx-radius-6,origin,cx+radius+6,origin,'#32465b',1,[4,4]);
+ spinLine(g,cx,origin-radius-5,cx,origin+radius+5,'#405268',1,[4,4]);
+ spinWrite(g,'+90°',Math.max(19,cx-radius+3),origin-12,'#a7bdd2','center','11px monospace');
+ spinWrite(g,'DC '+volt(model.dc),cx,small?split-12:h-14,'#afc1d7');
+ spinWrite(g,s.f?'One input cycle  ·  '+sec(1/s.f):'Constant output',left,small?split+16:16,'#c0d2e4','left');
+ for(let j=0;j<=8;j++){
+  const p=x(j/8);
+  spinLine(g,p,top,p,bottom,j%2?'#152534':'#283a4d');
+  if(j%2===0)spinWrite(g,(45*j)+'°',p,bottom+17,'#b6c8dd',j===0?'left':j===8?'right':'center')
+ }
+ for(let j=-2;j<=2;j++){
+  const v=model.dc+j*bound/2,yy=y(v);
+  spinLine(g,left,yy,right,yy,j?'#203145':'#607486',1,j?[]:[5,4]);
+  spinWrite(g,eng(Math.abs(v)<1e-12*bound?0:v,'V',3),left-8,yy,j?'#b2c6db':'#f5f8ff','right','11px monospace')
+ }
+ // Cache both the preview and the full-brightness trace. Only the reveal clip changes per frame.
+ function path(ctx,sample,steps,col,width,dash=[]){
+  ctx.beginPath();ctx.setLineDash(dash);
+  ctx.lineJoin='round';ctx.strokeStyle=col;ctx.lineWidth=width;
+  for(let i=0;i<=steps;i++)ctx.lineTo(x(i/steps),y(sample(i/steps)));
+  ctx.stroke();ctx.setLineDash([])
+ }
+ if(checked('spinOriginal')){
+  if(model.ac&&(pulse(s.wave)||slope(s.wave))){
+   const e=model.e,knots=pulse(s.wave)?[[-e/2,0],[e/2,1],[s.d-e/2,1],[s.d+e/2,0]]:[[0,0],[s.sym,1],[1,0]];
+   g.save();g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();
+   g.beginPath();g.lineWidth=2;g.strokeStyle=spinGold;g.setLineDash([6,5]);
+   for(let k=-2;k<=2;k++)for(const [a,b] of knots)g.lineTo(x(k-model.shift+a),y(b?model.hi:model.lo));
+   g.stroke();g.restore()
+  }else path(g,model.sample,Math.ceil(2*w),spinGold,2,[6,5])
+ }
+ const samples=Math.ceil(Math.max((right-left)*2,series.top*24));
+ path(g,series.curve,samples,'#34768e',2);
+ path(lit,series.curve,samples,spinInk,2.6);
+}
+// Rotate the complex plane a quarter-turn so real voltage points up.
+// Counterclockwise motion is positive. DC is the origin, not a rotating vector.
+function spinVectors(terms,u,focus){
+ let x=0,y=0,active=null;
+ const links=[];
+ for(const t of terms){
+  const theta=TAU*t.n*u+t.angle*PI/180;
+  const dx=-t.peak*Math.sin(theta),dy=t.peak*Math.cos(theta);
+  if(links.length<10||t.n===focus){
+   const vector={n:t.n,x,y,dx,dy,peak:t.peak,phase:t.angle,theta};
+   links.push(vector);if(t.n===focus)active=vector
+  }
+  x+=dx;y+=dy
+ }
+ return {x,y,links,active}
+}
+function paintRotor(){
+ const l=rotor.layout;if(!l)return;
+ const {w,h,cx,cy,scale,x,y,mid,small,layer:g,left,right,top,bottom,bound}=l;
+ const u=rotor.u,focus=+value('spinFocus'),chain=spinVectors(series.terms,u,focus);
+ const sx=cx+chain.x*scale,sy=cy-chain.y*scale,sum=model.dc+chain.y;
+ const px=x(u),py=y(sum),source=model.sample(u);
+ g.drawImage(spinBase,0,0,w,h);
+ g.save();g.beginPath();g.rect(left-2,top,px-left+2,bottom-top);g.clip();
+ g.drawImage(spinTrace,0,0,w,h);g.restore();
+ if(!small)spinLine(g,sx,sy,px,py,'#a0ecfb',1.35,[3,5]);
+ else spinLine(g,sx,sy,w-9,sy,'#a0ecfb',1.2,[3,5]);
+ spinLine(g,px,top,px,bottom,'#9ab2ca',1,[4,4]);
+ if(checked('spinOriginal'))spinDot(g,px,y(source),4,'#06111d',spinGold);
+ spinDot(g,px,py,5,spinInk,'#07121e');
+ if(checked('spinCircles'))for(const t of chain.links){
+  if(t.peak*scale<2)continue;
+  g.strokeStyle=t.n===focus?'#a07343':'#425f78';g.lineWidth=1.15;
+  g.beginPath();g.arc(cx+t.x*scale,cy-t.y*scale,t.peak*scale,0,TAU);g.stroke()
+ }
+ // Dense sums use a fine polyline for the remaining orders; the followed vector stays prominent.
+ if(series.terms.length>10){
+  g.beginPath();let xx=cx,yy=cy;
+  for(let i=0;i<series.terms.length;i++){
+   const t=series.terms[i],a=TAU*t.n*u+t.angle*PI/180;
+   xx-=scale*t.peak*Math.sin(a);yy-=scale*t.peak*Math.cos(a);
+   if(i===9)g.moveTo(xx,yy);else if(i>9)g.lineTo(xx,yy)
+  }
+  g.strokeStyle='#b8d5ec';g.lineWidth=1.25;g.stroke()
+ }
+ const tags=[];
+ const drawArrow=t=>{
+  const ax=cx+t.x*scale,ay=cy-t.y*scale,bx=ax+t.dx*scale,by=ay-t.dy*scale;
+  const selected=t.n===focus,col=selected?spinOrange:spinWhite;
+  const len=t.peak*scale,ux=t.dx/t.peak,uy=-t.dy/t.peak;
+  if(len>=1)spinLine(g,ax,ay,bx,by,col,selected?3:2);
+  if(len>8){
+   const r=Math.min(10,len*.27);
+   g.fillStyle=col;g.beginPath();g.moveTo(bx,by);
+   g.lineTo(bx-r*ux-.45*r*uy,by-r*uy+.45*r*ux);
+   g.lineTo(bx-r*ux+.45*r*uy,by-r*uy-.45*r*ux);g.closePath();g.fill()
+  }
+  if(selected&&len<8)spinDot(g,bx,by,5,'transparent',col);
+  if(checked('spinTags')&&(selected||len>9)){
+   const name=label(t.n),half=4*name.length+5;
+   for(const dist of [15,-15,30,-30]){
+    const tx=clamp((ax+bx)/2-uy*dist,half+3,(small?w:left-74)-half-3);
+    const ty=clamp((ay+by)/2+ux*dist,34,(small?247:h)-33);
+    if(Math.abs(sx-tx)<half+5&&Math.abs(sy-ty)<14||Math.abs(cx-tx)<half+3&&Math.abs(cy-ty)<14)continue;
+    if(tags.some(v=>Math.abs(v.tx-tx)<v.half+half+3&&Math.abs(v.ty-ty)<21))continue;
+    tags.push({tx,ty,half,name,col});break
+   }
+  }
+ };
+ for(const t of chain.links)if(t!==chain.active)drawArrow(t);
+ if(chain.active)drawArrow(chain.active);
+ spinDot(g,cx,cy,3.5,'#06111d',spinWhite);
+ spinDot(g,sx,sy,5.5,spinInk,'#06111d');
+ for(const a of tags){
+  g.fillStyle='#091522ec';g.fillRect(a.tx-a.half,a.ty-9,2*a.half,18);
+  spinWrite(g,a.name,a.tx,a.ty,a.col,'center','bold 12px monospace')
+ }
+ const deg=u*360;
+ $('spinPos').value=deg;
+ $('spinPos').style.setProperty('--pos',u*100+'%');
+ spinText('spinAngle',num(deg,5)+'°');spinText('spinTime',s.f?sec(u/s.f):'—');
+ spinText('spinMean',volt(model.dc));spinText('spinAC',spinVoltage(chain.y,bound));
+ spinText('spinSum',spinVoltage(sum,bound));spinText('spinSource',spinVoltage(source,bound));
+ const a=chain.active;
+ spinText('spinSelected',focus?label(focus)+' contribution':'DC contribution');
+ spinText('spinValue',focus?(a?spinVoltage(a.dy,a.peak):'0 V'):volt(model.dc));
+ let msg;
+ if(!s.f||!model.ac)msg='Constant output. Only the DC mean remains.';
+ else if(!focus)msg='DC sets the center of rotation. Choose a harmonic to follow its vertical projection.';
+ else if(!a)msg=label(focus)+(focus>series.k?' is above N. Raise the order to include it.':muted.has(focus)?' is muted. Enable it in Harmonic switches.':' has zero amplitude, so its vector has zero length.');
+ else{
+  const angle=fract(a.theta/TAU)*360;
+  msg=label(focus)+' · '+hz(s.f*focus)+' · '+focus+' × '+num(deg,5)+'° '+(a.phase<0?'− ':'+ ')+degree(Math.abs(a.phase))+' → '+num(angle>359.99999?0:angle,5)+'° · '+volt(a.peak)+' × cos('+num(angle>359.99999?0:angle,5)+'°) ≈ '+spinVoltage(a.dy,a.peak)
+ }
+ spinText('spinEquation',msg)
+}
+function spinTick(stamp){
+ if(!rotor.running)return;
+ if(rotor.stamp)rotor.u=fract(rotor.u+(stamp-rotor.stamp)/(1000*+value('spinSpeed')));
+ rotor.stamp=stamp;paintRotor();rotor.raf=requestAnimationFrame(spinTick)
+}
+function stopRotor(){
+ if(!rotor.running)return;
+ cancelAnimationFrame(rotor.raf);rotor.running=false;rotor.stamp=0;
+ $('runRotor').innerHTML=spinIcon
+}
+function toggleRotor(){
+ if(rotor.running){stopRotor();return}
+ if(!model?.ac)return;
+ rotor.running=true;rotor.stamp=0;
+ $('runRotor').innerHTML='<svg viewBox="0 0 16 16"><path d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg>Pause';
+ rotor.raf=requestAnimationFrame(spinTick)
+}
+function seekRotor(u){
+ stopRotor();rotor.u=clamp(u,0,1);paintRotor()
+}
+function stepRotor(deg){
+ let a=Math.round(rotor.u*360*100)/100+deg;
+ if(a<0)a+=360;if(a>360)a-=360;
+ seekRotor(a/360)
+}
+function resetRotor(){
+ stopRotor();rotor.u=1/12;rotor.series=null;$('spinSpeed').value='8';
+ for(const id of ['spinCircles','spinTags','spinOriginal'])$(id).checked=true;
+ $('spinLearn').open=false
+}
+function syncRotor(){
+ const follow=$('spinFocus');
+ if(follow.length!==model.lines.length)follow.replaceChildren(...model.lines.map(t=>new Option(label(t.n),t.n)));
+ follow.value=Math.min(chosen,model.lines.length-1);
+ const off=!model.ac;
+ if(off){if(rotor.running)stopRotor();rotor.u=0}
+ for(const id of ['runRotor','spinZero','spinNext','spinBack','spinPos','spinSpeed','spinFocus'])$(id).disabled=off;
+ $('spinEdit').disabled=off||!+follow.value;
+ spinText('spinEdit',+follow.value?'Edit H'+follow.value+' ↑':'Edit harmonic ↑');
+ spinText('spinN','N = '+series.k);
+ $('spinLess').disabled=!series.k;$('spinMore').disabled=off||series.k>=s.N;
+ const notes=[];
+ if(series.terms.length>10)notes.push('All '+series.terms.length+' terms contribute. Arrows and orbits highlight the first 10 and the selected harmonic.');
+ if(series.top/+value('spinSpeed')>10)notes.push('Fast rotations may appear to reverse. Slow playback or step through the cycle.');
+ spinText('spinHint',notes.join(' '));
+ if(rotor.series!==series||!rotor.layout||spinCanvas.clientWidth!==rotor.layout.w||spinCanvas.clientHeight!==rotor.layout.h){
+  rotor.series=series;buildSpinBackground()
+ }
+ paintRotor()
+}
+$('jumpRotor').onclick=()=>{$('rotor').scrollIntoView({block:'start'});$('runRotor').focus({preventScroll:true})};
+$('spinEdit').onclick=()=>{$('tune').scrollIntoView({block:'center'});$('editPeak').focus({preventScroll:true})};
+$('runRotor').onclick=toggleRotor;
+$('spinZero').onclick=()=>seekRotor(0);
+$('spinBack').onclick=()=>stepRotor(-5);$('spinNext').onclick=()=>stepRotor(5);
+$('spinPos').oninput=e=>seekRotor(+e.target.value/360);
+$('spinSpeed').onchange=()=>{rotor.stamp=0;syncRotor()};
+$('spinFocus').onchange=e=>selectLine(+e.target.value);
+$('spinLess').onclick=()=>changeOrder(order-1);$('spinMore').onclick=()=>changeOrder(order+1);
+$('spinTags').onchange=$('spinCircles').onchange=paintRotor;
+$('spinOriginal').onchange=()=>{rotor.series=null;syncRotor()};
+spinCanvas.onkeydown=e=>{
+ if(!model.ac)return;
+ if(e.key===' '){if(!e.repeat)toggleRotor()}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowRight')stepRotor(e.key==='ArrowLeft'?-5:5);
+ else if(e.key==='Home'||e.key==='End')seekRotor(e.key==='Home'?0:1);
+ else return;
+ e.preventDefault()
+};
+function spinPoint(e){
+ const rect=spinCanvas.getBoundingClientRect(),l=rotor.layout;
+ return [(e.clientX-rect.left-l.left)/(l.right-l.left),e.clientY-rect.top]
+}
+spinCanvas.onpointerdown=e=>{
+ if(!model.ac||e.button!==0)return;
+ const [u,y]=spinPoint(e),l=rotor.layout;
+ if(u<0||u>1||y<l.top-10||y>l.bottom+15)return;
+ rotor.drag=e.pointerId;spinCanvas.setPointerCapture(e.pointerId);seekRotor(u)
+};
+spinCanvas.onpointermove=e=>{if(e.pointerId===rotor.drag)seekRotor(spinPoint(e)[0])};
+spinCanvas.onlostpointercapture=()=>rotor.drag=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRotor()});
+new ResizeObserver(()=>{rotor.series=null;request()}).observe(spinCanvas);
+
 function render(){
- frame=0;if(dirty){update();dirty=false}drawTime();drawSpectrum()
+ frame=0;if(dirty){update();dirty=false}drawTime();drawSpectrum();syncRotor()
 }
 for(const v of [time,spec]){
  const c=$(v.id);
