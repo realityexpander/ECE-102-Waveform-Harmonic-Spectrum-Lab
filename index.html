@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V3</title>
+<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V4</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--panel:#121c29;--field:#0b1420;--line:#2b394b;--muted:#acbdd1;--ink:#f3f7fc;--yellow:#ffda50;--cyan:#55defd;--orange:#ffab57;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -140,6 +140,46 @@ button:disabled{opacity:.45;cursor:default}
  #explain summary{align-items:start;gap:6px;flex-wrap:wrap}
  #insight{order:3;width:100%}
 }
+#switches{padding:11px 18px 13px;border-top:1px solid var(--line)}
+#switches .flex{flex-wrap:wrap;gap:7px}
+#switches h3{margin:0 5px 0 0;color:var(--ink);font-size:14px}
+#switches .flex button,#switches select{padding:5px 8px;font-size:12px}
+#switches button[aria-pressed=true],#rows .gate[aria-pressed=true]{border-color:var(--cyan);background:#11303f;color:var(--cyan)}
+#switches #bank{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:10px}
+#bank button{flex-direction:column;gap:3px;padding:6px 0;min-width:0;font:600 14px var(--mono)}
+#bank small{font:11px var(--mono);color:#c8d6e6}
+#bank button[data-state=extend]{background:var(--field);border-style:dashed;color:#c8d6e6}
+#bank button[data-state=mute],#rows .gate[data-state=mute]{color:var(--yellow);border-color:#998341;background:#282412}
+#bank button[data-state=mute] small{color:var(--yellow)}
+#bank button:hover,#rows .gate:hover{border-color:#fff}
+#switches .key{margin-top:8px;color:#c4d4e5;font-size:12px;display:flex;flex-wrap:wrap;gap:5px 15px}
+#switches .key b{color:var(--cyan)}
+#switches .key b:nth-child(2){color:var(--yellow)}
+#switches .key output{margin-left:auto}
+#rows .gate{font-size:12px;padding:4px 7px;border:1px dashed #516784;border-radius:5px;width:70px}
+#rows .gate[aria-pressed=true],#rows .gate[data-state=mute]{border-style:solid}
+#rows td:nth-child(2),th:nth-child(2){text-align:center;padding:5px}
+#inspect #gatePick,#inspect #solo{font-size:12px}
+#inspect #gatePick{color:var(--cyan)}
+#sendToSum{display:flex;gap:6px;align-items:center}
+#sendToSum[hidden]{display:none}
+@media(max-width:990px){
+ #switches #bank{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #switches .push{margin-left:0}
+}
+@media(max-width:700px){
+ #switches{padding:10px 12px}
+ #switches .flex{gap:6px}
+ #switches .flex .push{width:100%;order:2;display:flex}
+ #switches .flex .push button{flex:1;padding:6px 3px}
+ #switches .key{gap:4px 10px}
+ #switches .key output{width:100%;margin:0}
+ #switches #bank{gap:5px}
+ #bank button{font-size:12px}
+ #bank small{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ #inspect .head .small{display:none}
+}
+@media(max-width:370px){#switches #bank{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -200,31 +240,47 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <div><div id="results" class="measure"></div><div id="powerTrack"><div id="powerBar"></div></div></div>
 </div>
+<div id="switches">
+<div class="flex"><h3>Harmonic switches</h3>
+<select id="page" aria-label="Harmonics shown in switches"></select>
+<div class="flex push" id="filters" role="group" aria-label="Set switches for all harmonic orders">
+<button data-action="all" title="Restore all harmonic switches without changing N">Enable all</button>
+<button data-action="odd">Odd only</button><button data-action="even">Even only</button><button data-action="none">Mute all</button>
+</div></div>
+<div id="bank" role="group" aria-label="Toggle harmonics in the sum"></div>
+<div class="key"><b>✓ Enabled</b><b>× Muted</b><span>+ Raise N through this order</span><span>0 V = zero amplitude</span><output id="mixCount"></output></div>
+</div>
 <details id="explain"><summary title="Expand to see the Fourier series and error calculation"><strong id="sumName"></strong><span id="insight"></span></summary>
-<p class="formula">S<sub>N</sub>(t) = DC + Σ<sub>n = 1…N</sub> Aₙ cos(2πnf₀t + φₙ)</p>
+<p class="formula">S<sub>N</sub>(t) = DC + Σ<sub>enabled n ≤ N</sub> Aₙ cos(2πnf₀t + φₙ)</p>
 <p id="expansion" class="formula"></p>
 <p>Aₙ is the peak voltage of Hn. The phase φₙ uses a cosine reference. Each term is orthogonal to the others over one input period, so their mean squares add.</p>
 <p class="formula" id="parseval"></p>
-<p>The step number N counts all orders, including zeros. The nonzero count excludes DC. The bar shows the fraction of the original AC mean square captured by the sum. This equals the AC power fraction across a fixed resistance. The RMS error includes every omitted harmonic, even beyond the spectrum limit.</p>
+<p>N sets the highest order. The sum and captured AC power include only enabled terms through N. Muting a term adds its squared RMS voltage to the mean squared error. The nonzero count excludes DC. The bar shows the fraction of the original AC mean square captured by the sum. This equals the AC power fraction across a fixed resistance. The RMS error includes every omitted harmonic, even beyond the spectrum limit.</p>
 </details>
 </section></div>
 <section id="inspect">
 <div class="head"><h2>Harmonic inspector</h2>
 <div class="flex"><button id="prev" aria-label="Previous component">‹</button><select id="pick" aria-label="Selected component"></select><button id="next" aria-label="Next component">›</button></div>
-<span class="small">Select a spectrum position or table row</span>
+<div id="sendToSum"><button id="gatePick"></button><button id="solo" title="Keep DC and only this harmonic">Solo</button></div>
+<span class="small">Select a peak or row</span>
 <label class="push"><input type="checkbox" id="overlay">Show DC + selection on scope (dashed)</label></div>
 <div class="inside" aria-live="polite"><div><h3 id="term"></h3><div id="math"></div><div id="facts"></div></div>
 <div><h3 id="pattern"></h3><div id="obs"></div><div id="why"></div></div></div>
 </section>
 <section><details open id="data"><summary class="head"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg><h2>Harmonic table</h2><div class="legend push"><span><i style="--color:var(--yellow)"></i>DC</span><span><i style="--color:var(--cyan)"></i>Fundamental</span><span><i style="--color:white"></i>Odd ≥ 3</span><span><i style="--color:var(--orange)"></i>Even</span></div></summary>
-<div class="tablewrap"><table><thead><tr><th>Component</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Component</th><th>In sum</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="note" id="basis"></div>
 </details></section>
 </main>
-<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V3-16.02-12.27.2026</code><button id="source">View source ↗</button></footer>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V4-16.19-12.27.2026</code><button id="source">View source ↗</button></footer>
 <dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
+<h3>Switch individual harmonics</h3>
+<p>At the default square wave, click H3. Compare the cyan trace and RMS error, then click H3 again. Try H2. Its source amplitude is zero at 50% duty, so switching it has no effect until you change the duty cycle.</p>
+<p>Each switch shows the source peak. A check allows that order into the sum, a cross mutes it, and a plus raises N to that order and enables it. Raising N also includes intervening enabled orders. The range menu lets you reach every harmonic in the analyzer. You can also use the table or select a spectrum line and use the inspector.</p>
+<p>Solo keeps the mean and one selected harmonic. Odd only, Even only, Mute all and Enable all apply across all ranges, including future playback steps. Changes pause playback. Switch settings survive changes to N and the waveform. Enable all restores every order without changing N. Reset all also restores the generator.</p>
+<p>The yellow waveform and spectrum bars always describe the source. The cyan marks above the spectrum show enabled orders through N. A yellow cross marks a muted order when there is room. The white dashed inspector trace remains available for comparison, even for a muted term.</p>
 <h3>Build a waveform</h3>
-<p>Choose DC only, then Play. The cyan curve starts at the mean and adds one harmonic per step. Pause or change N to examine a step. At the last order, Play starts over. The cyan line above the spectrum marks the included range. Raise the analyzer’s H1–H limit to try up to 1,000 harmonics.</p>
+<p>Choose DC only, then Play. The cyan curve starts at the mean and adds one harmonic per step. Pause or change N to examine a step. At the last order, Play starts over. Raise the analyzer’s H1–H limit to try up to 1,000 harmonics.</p>
 <p>Try H1, H2, then H3 with a square wave. H2 adds nothing. Change the duty cycle to 25% and repeat. Open the explanation under the slider to see the terms and RMS error. Hover on the scope to compare the original, sum and signed error at a particular time.</p>
 <p>Compare H5 with H50 on the square wave. The ripples concentrate near each jump. The limiting overshoot is about 9% of the jump even as the RMS error shrinks. This is the Gibbs phenomenon. At a jump the series converges to the midpoint of the two levels.</p>
 <p>Try a triangle for faster convergence or a sine for an exact match at H1. The inspector selection is independent of N. The white dashed trace shows just the selected term plus DC.</p>
@@ -436,7 +492,7 @@ $('lock').onchange=()=>{spec.scale=null;request()};
 $('help').onclick=()=>$('guide').showModal();
 $('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
 $('reset').onclick=()=>{
- pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
  resetView(time);resetView(spec);sync()
 };
 function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
@@ -454,13 +510,16 @@ $('pick').onchange=e=>selectLine(+e.target.value);
 $('overlay').onchange=()=>request();
 $('rows').onclick=e=>{
  const row=e.target.closest('tr');
- if(row)selectLine(row.sectionRowIndex)
+ if(row){
+  if(e.target.closest('.gate'))toggleOrder(row.sectionRowIndex);
+  else selectLine(row.sectionRowIndex)
+ }
 };
 function inspect(){
  const {lines,dc,e,ac}=model,{wave:w,amp:a,d,sym:r,f}=s;
  const n=Math.min(chosen,lines.length-1),h=lines[n],pick=$('pick');
  if(pick.length!==lines.length)pick.replaceChildren(...lines.map(x=>new Option(label(x.n),x.n)));
- pick.value=n;
+ pick.value=n;syncPick(n);
  $('prev').disabled=!n;$('next').disabled=n===lines.length-1;
  const old=$('rows').querySelector('.active'),row=$('rows').children[n];
  if(old){old.classList.remove('active');old.querySelector('button').setAttribute('aria-pressed','false')}
@@ -511,14 +570,102 @@ function inspect(){
 function table(){
  const rows=model.lines.map(h=>{
   let n=h.n;
-  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'"><button>'+label(n)+'</button></td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
+  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'"><button>'+label(n)+'</button></td><td>'+(n?'<button class="gate" data-n="'+n+'"></button>':'Always')+'</td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
  });
- $('rows').innerHTML=rows.join('');
+ $('rows').innerHTML=rows.join('');syncRows();
  $('basis').textContent=(s.wave===8&&s.f?'Full-wave output repeats at '+hz(2*s.f)+'. H1 refers to the input. ':'')+'DC is signed in the table. Phase uses a cosine reference. A dash means the value is undefined.'
 }
 $('data').ontoggle=()=>{if(model&&$('data').open){table();inspect()}};
 // N is the last order in the partial sum. s.N limits the analyzer and the slider.
 let order=5,series,timer=null;
+// Harmonic switches are independent of the source spectrum and the moving cutoff.
+const muted=new Set();
+const maxOrder=Number($('count').lastElementChild.value);
+let bankStart=1;
+function gateState(n){
+ return n>series.k?'extend':muted.has(n)?'mute':'on'
+}
+function describeGate(n){
+ const state=gateState(n);
+ return state==='extend'?'Raise N to '+n+' and enable H'+n:
+  state==='mute'?'Enable H'+n:'Mute H'+n
+}
+function setGate(button,n,bank=false){
+ const state=gateState(n),h=model.lines[n],active=!!model.ac;
+ const pk=eng(h.peak,'V',3);
+ const desc=active?describeGate(n)+' · Source peak '+volt(h.peak):'Constant output';
+ button.disabled=!active;button.dataset.state=state;
+ button.title=desc;button.setAttribute('aria-label',desc);
+ if(state==='extend')button.removeAttribute('aria-pressed');
+ else button.setAttribute('aria-pressed',state==='on');
+ const mark=state==='extend'?'+':state==='mute'?'×':'✓';
+ if(bank){
+  button.firstElementChild.textContent=mark+' H'+n;
+  button.lastElementChild.textContent=state==='mute'?'Muted':pk
+ }else button.textContent=!active?'—':state==='extend'?'+ H'+n:state==='mute'?'× Off':'✓ On'
+}
+function syncRows(){
+ for(const b of $('rows').querySelectorAll('.gate'))setGate(b,+b.dataset.n)
+}
+function syncPick(n){
+ $('sendToSum').hidden=!n||!model.ac;
+ if(!n||!model.ac)return;
+ $('gatePick').textContent=gateState(n)==='extend'?'Raise N to '+n:describeGate(n);
+ $('gatePick').title=describeGate(n);
+ $('solo').textContent='Solo H'+n
+}
+function syncSwitches(k,off){
+ const page=$('page'),bank=$('bank');
+ bankStart=Math.min(bankStart,1+10*Math.floor((s.N-1)/10));
+ if(+page.dataset.limit!==s.N){
+  page.dataset.limit=s.N;page.replaceChildren();
+  for(let i=1;i<=s.N;i+=10)page.add(new Option('H'+i+'–H'+Math.min(s.N,i+9),i))
+ }
+ page.value=bankStart;page.disabled=page.length===1||!model.ac;
+ const len=Math.min(10,s.N-bankStart+1);
+ if(bank.children.length!==len){
+  bank.replaceChildren();
+  for(let j=0;j<len;j++){
+   const b=document.createElement('button');
+   b.innerHTML='<span></span><small></small>';
+   b.onclick=()=>toggleOrder(bankStart+j);bank.append(b)
+  }
+ }
+ for(let j=0;j<len;j++){
+  const b=bank.children[j],n=bankStart+j;
+  if(model.ac)setGate(b,n,true);
+  else{b.disabled=true;b.dataset.state='extend';b.title='Constant output';b.removeAttribute('aria-pressed');b.setAttribute('aria-label','H'+n+' unavailable');b.firstElementChild.textContent='H'+n;b.lastElementChild.textContent='0 V'}
+ }
+ for(const btn of $('filters').children){
+  btn.disabled=!model.ac;
+  const mode=btn.dataset.action;
+  const match=mode==='all'?muted.size===0:mode==='none'?muted.size===maxOrder:
+   muted.size===maxOrder/2&&[...muted].every(n=>n%2===(mode==='odd'?0:1));
+  btn.setAttribute('aria-pressed',match)
+ }
+ $('mixCount').textContent=!model.ac?'DC only':(k-off)+' of '+k+' enabled · DC always included'
+}
+function toggleOrder(n){
+ if(!n||!model.ac||n>s.N)return;
+ if(n>order||muted.has(n))muted.delete(n);
+ else muted.add(n);
+ bankStart=1+10*Math.floor((n-1)/10);
+ chosen=n;changeOrder(Math.max(n,order));inspect()
+}
+function switchGroup(mode){
+ if(!model.ac)return;
+ muted.clear();
+ for(let n=1;n<=maxOrder;n++){
+  if(mode==='none'||(mode==='solo'&&n!==chosen)||(mode==='odd'&&n%2===0)||(mode==='even'&&n%2===1))muted.add(n)
+ }
+ if(mode==='solo')bankStart=1+10*Math.floor((chosen-1)/10);
+ changeOrder(mode==='solo'?Math.max(chosen,order):order)
+}
+$('filters').onclick=e=>{const mode=e.target.dataset.action;if(mode)switchGroup(mode)};
+$('page').onchange=e=>{bankStart=+e.target.value;syncSwitches(series.k,model.lines.slice(1,series.k+1).filter(h=>muted.has(h.n)).length)};
+$('gatePick').onclick=()=>toggleOrder(chosen);
+$('solo').onclick=()=>switchGroup('solo');
+
 const playIcon=$('play').innerHTML;
 function pauseSum(){
  clearInterval(timer);timer=null;$('play').innerHTML=playIcon
@@ -581,8 +728,8 @@ function periodicCurve(dc,terms,top){
   return dc+b+u*.5*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)))
  }
 }
-function partial(m,k){
- const terms=m.lines.slice(1,k+1).filter(h=>h.peak>0),top=terms.at(-1)?.n||0;
+function partial(m,k,omit=new Set()){
+ const terms=m.lines.slice(1,k+1).filter(h=>h.peak>0&&!omit.has(h.n)),top=terms.at(-1)?.n||0;
  const at=t=>{
   let y=0;
   for(const h of terms)y+=h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180);
@@ -597,17 +744,30 @@ function partial(m,k){
 function refreshSum(){
  const k=model.ac?order:0,max=model.ac?s.N:0;
  if(!max||k===max)pauseSum();
- series=partial(model,k);
+ series=partial(model,k,muted);
+ // Selective cancellation can move peaks past the original voltage range.
+ series.extent=0;
+ const samples=Math.max(128,series.top*24);
+ if(model.ac)for(let j=0;j<samples;j++)
+  series.extent=Math.max(series.extent,Math.abs(series.curve(j/samples)-s.offset));
+ const excluded=model.lines.slice(1,k+1).filter(h=>muted.has(h.n));
+ const missingAC=excluded.filter(h=>h.peak);
+ if(excluded.length){
+  series.name=series.terms.length===0?'DC only':series.terms.length<=3?'DC + '+series.terms.map(h=>label(h.n)).join(' + '):'DC + '+series.terms.length+' terms'
+ }
+ syncSwitches(k,excluded.length);
+ syncPick(Math.min(chosen,model.lines.length-1));
+ if(!dirty&&$('data').open)syncRows();
  const {name,terms,power,total,error}=series;
  for(const id of ['order','cut']){
   $(id).max=max;$(id).value=k;$(id).disabled=!max
  }
  $('cut').style.setProperty('--pos',(max?k*100/max:0)+'%');
- $('cut').setAttribute('aria-valuetext',name);
+ $('cut').setAttribute('aria-valuetext','N = '+k+', '+name);
  $('minus').disabled=!k;$('plus').disabled=k>=max;$('play').disabled=!max;
  for(const b of $('stops').children){
   b.disabled=!max||b.param>max;
-  if(b.param<0)b.textContent='All · H'+s.N;
+  if(b.param<0)b.textContent='Max · H'+s.N;
   b.hidden=b.param>s.N||b.param===s.N;
   b.setAttribute('aria-pressed',b.param===k||(b.param<0&&k===max&&max>0))
  }
@@ -619,6 +779,11 @@ function refreshSum(){
  let tip;
  if(!max)tip='The output is constant. The mean alone reproduces it exactly.';
  else if(!k)tip='The sum starts at the mean, '+volt(model.dc)+'. All AC content is still missing.';
+ else if(missingAC.length){
+  const restored=model.lines.slice(1,k+1).reduce((p,h)=>p+h.peak*h.peak/2,0);
+  const who=missingAC.length<=3?missingAC.map(h=>label(h.n)).join(', '):missingAC.length+' nonzero harmonics';
+  tip=who+' muted. Restoring '+(missingAC.length===1?'it':'them')+' would lower RMS error to '+volt(total-restored<=total*1e-14?0:Math.sqrt(total-restored))+'.'
+ }else if(excluded.length)tip='Only zero-amplitude terms are muted through H'+k+'. The reconstruction is unchanged.';
  else if(!error)tip='H1 and the mean reproduce this sine exactly. Higher orders add nothing.';
  else if(!model.lines[k].peak)tip='H'+k+' cancels. The trace and RMS error are unchanged from '+(k===1?'DC only':'H'+(k-1))+'.';
  else if(k===1)tip='H1 adds a '+volt(model.h1)+' peak cosine at '+hz(s.f)+' to the mean.';
@@ -630,7 +795,7 @@ function refreshSum(){
  $('insight').textContent=tip;
  const parts=terms.slice(0,4).map(h=>' + '+volt(h.peak)+' cos(2π × '+hz(h.n*s.f)+' × t'+(h.angle?(h.angle<0?' − ':' + ')+degree(Math.abs(h.angle)):'')+')');
  $('expansion').textContent='S'+k+'(t) ≈ '+volt(model.dc)+parts.join('')+(terms.length>4?' + … ('+(terms.length-4)+' more)':'');
- $('parseval').textContent='RMS error = √(AC RMS² − Σ Aₙ²/2) ≈ √('+num(error*error,6)+' V²) = '+volt(error);
+ $('parseval').textContent='RMS error = √(AC RMS² − Σ enabled Aₙ²/2) ≈ √('+num(error*error,6)+' V²) = '+volt(error);
 }
 
 function update(){
@@ -682,7 +847,9 @@ function chart(v,y0,y1,ny,fmt){
 }
 function drawTime(){
  const {sample,lo,hi,dc,ac,shift,e}=model;
- const div=+value('volts')||nice((ac?s.amp:Math.max(1,Math.abs(dc)))/6);
+ const overlayPeak=ac&&checked('overlay')&&chosen?Math.abs(dc-s.offset)+(model.lines[chosen]?.peak||0):0;
+ const autoDiv=Math.max((ac?s.amp:Math.max(1,Math.abs(dc)))/6,checked('showSum')?series.extent/3.85:0,overlayPeak/3.85);
+ const div=+value('volts')||nice(autoDiv);
  const mid=time.y??(ac?s.offset:dc),span=time.span,left=time.left;
  const {g,X,Y,line,xtick,clip,cursor,L,R,U,B,w}=chart(time,mid-4*div,mid+4*div,8,t=>volt(Math.abs(t)<div*1e-9?0:t));
  const seconds=s.f?1/s.f:.001;
@@ -758,8 +925,21 @@ function drawSpectrum(){
  const base=Y(angle?0:y0);
  if(angle)line(L,base,R,base,'#697b8c');
  if(checked('showSum')&&low<=high&&low<=series.k){
-  const a=Math.max(L,X(low)-step*.4),b=Math.min(R,X(Math.min(series.k,high))+step*.4);
-  line(a,U-10,b,U-10,'#55defd',2);line(a,U-13,a,U-7,'#55defd',2);line(b,U-13,b,U-7,'#55defd',2)
+  const end=Math.min(series.k,high);
+  let start=low;
+  for(let n=low;n<=end+1;n++){
+   if(n<=end&&!muted.has(n))continue;
+   if(n>start){
+    const a=Math.max(L,X(start)-step*.4),b=Math.min(R,X(n-1)+step*.4);
+    line(a,U-10,b,U-10,'#55defd',2);
+    if(step>4){line(a,U-13,a,U-7,'#55defd',2);line(b,U-13,b,U-7,'#55defd',2)}
+   }
+   if(n<=end&&step>=10){
+    line(X(n)-3,U-13,X(n)+3,U-7,'#ffda50',2);
+    line(X(n)-3,U-7,X(n)+3,U-13,'#ffda50',2)
+   }
+   start=n+1
+  }
  }
  const selected=s.f?chosen:0;
  if(selected>=low&&selected<=high){
@@ -804,6 +984,7 @@ function drawSpectrum(){
   const n=clamp(Math.round(spec.left+spec.cursor*spec.span),low,high),h=model.lines[n],v=val(h);
   cursor(X(n),Number.isFinite(v)?Y(v):NaN,color(n));
   read=label(n)+' · '+hz(n*s.f)+' · '+volt(n?h.peak:model.dc)+(n?' pk · '+(h.db===null?'—':db(h.db)+' dBc')+' · '+degree(h.angle):' mean')
+  if(n&&checked('showSum'))read+=' · '+(n>series.k?'Above N':muted.has(n)?'Muted':h.peak?'In sum':'Zero amplitude')
  }else if(checked('lockX'))read='Fixed span · showing up to H'+s.N+' · Auto to fit';
  else if(!s.f||!model.ac)read='Constant output · no AC harmonics';
  else if(angle)read='Cosine reference · zero amplitudes omitted';
