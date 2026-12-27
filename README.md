@@ -26,6 +26,8 @@ A scope shows how voltage changes over time. A spectrum analyzer shows how much 
 
 Chris Athanas built this lab as an ECE-102 learning project. An important part of learning by building was deciding what each instrument should report, predicting a result by hand and checking the implementation against that prediction. The student experiments use the same approach.
 
+YouTube Intro: [#59: Basics of a Square Wave signal's harmonic content](https://youtu.be/eC36AqL5mw8)
+
 Dev link: https://chatgpt.com/g/g-p-6b3172f7e8f88191a35ee6be054d3650-ece-102-duty-cycle-fourier-analysis-simulator/c/6b317504-c008-83ea-b15b-9682df8a0551
 
 ## Getting started
