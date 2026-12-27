@@ -78,6 +78,22 @@ dialog{max-width:min(92vw,620px);color:var(--ink);padding:24px;overflow:auto}dia
  .controls{padding:10px 0}.block{gap:5px}.head{min-height:40px;padding:9px 15px}.measure{margin:10px 0}
  .config{margin-bottom:7px}canvas{height:clamp(195px,29vh,240px)}
 }
+#inspect{--accent:var(--cyan)}
+#inspect .head{flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#inspect label{display:flex;align-items:center;gap:7px;font-size:13px}
+#pick{font:600 14px var(--mono);color:var(--cyan);padding:6px}
+#inspect button{padding:6px 10px}
+button:disabled{opacity:.45;cursor:default}
+.inside{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:15px 18px;line-height:1.55}
+.inside h3{margin:0 0 5px;font-size:14px}
+.inside>div{min-width:0;overflow-wrap:anywhere}
+#math{color:var(--cyan);font:14px/1.65 var(--mono)}
+#facts{font:600 13px/1.6 var(--mono)}
+#why{margin-top:5px;color:#d2dfef}
+#rows tr{cursor:pointer}
+#rows tr.active{background:#183445;box-shadow:inset 4px 0 var(--cyan);color:white}
+#rows button{background:none;border:0;padding:0;font:inherit;color:inherit}
+@media(max-width:760px){.inside{grid-template-columns:1fr;gap:14px;padding:12px}#inspect .push{margin:0;width:100%}}
 </style>
 </head>
 <body>
@@ -121,13 +137,25 @@ dialog{max-width:min(92vw,620px);color:var(--ink);padding:24px;overflow:auto}dia
 <div class="plot"><canvas tabindex="0" id="spec" aria-label="Harmonic spectrum"></canvas><div class="reading" id="sread"></div></div>
 <div class="measure" id="sm"></div>
 </section></div>
+<section id="inspect">
+<div class="head"><h2>Harmonic inspector</h2>
+<div class="flex"><button id="prev" aria-label="Previous component">‹</button><select id="pick" aria-label="Selected component"></select><button id="next" aria-label="Next component">›</button></div>
+<span class="small">Select a spectrum position or table row</span>
+<label class="push"><input type="checkbox" id="overlay">Show DC + selection on scope (dashed)</label></div>
+<div class="inside" aria-live="polite"><div><h3 id="term"></h3><div id="math"></div><div id="facts"></div></div>
+<div><h3 id="pattern"></h3><div id="obs"></div><div id="why"></div></div></div>
+</section>
 <section><details open id="data"><summary class="head"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg><h2>Harmonic table</h2><div class="legend push"><span><i style="--color:var(--yellow)"></i>DC</span><span><i style="--color:var(--cyan)"></i>Fundamental</span><span><i style="--color:white"></i>Odd ≥ 3</span><span><i style="--color:var(--orange)"></i>Even</span></div></summary>
 <div class="tablewrap"><table><thead><tr><th>Component</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="note" id="basis"></div>
 </details></section>
 </main>
-<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V1-15.41-12.27.2026</code><button id="source">View source ↗</button></footer>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V2-15.49-12.27.2026</code><button id="source">View source ↗</button></footer>
 <dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
+<h3>Inspect a harmonic</h3>
+<p>Click a bar, an empty position along the spectrum, or a table row. Use the inspector arrows to step between components. Drag to pan as before. The highlighted band tracks your selection.</p>
+<p>Select H2 at 50% duty and turn on the dashed scope trace. It sits at the mean because H2 cancels. Try 25% and watch H2 appear. Select H4 to find the next cancellation.</p>
+<p>The dashed trace adds one cosine to the DC mean. The yellow trace and measurements always describe the original signal. Choose a larger V/div if the sum extends off screen. Phase is measured in degrees relative to cosine. The DC checkbox controls spectrum visibility only.</p>
 <h3>Find the missing peaks</h3>
 <p>Reset, then move duty cycle from 50% to 25%. Look at H2 and H4. At 25%, every fourth harmonic cancels. Predict the pattern at 20% or 33⅓%, then try it. Compare 25% with 75% and watch the DC level.</p>
 <p>For a rectangular pulse, peak amplitude at harmonic n is 2 Vpp |sin(π n D)| / (π n), where D is the fraction of each period spent HIGH. The peak vanishes when n D is an integer.</p>
@@ -332,22 +360,87 @@ $('lock').onchange=()=>{spec.scale=null;request()};
 $('help').onclick=()=>$('guide').showModal();
 $('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
 $('reset').onclick=()=>{
- s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
  resetView(time);resetView(spec);sync()
 };
 function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
 const db=v=>v===-Infinity?'−∞':v===null?'—':v.toFixed(2);
 const degree=v=>v===null?'—':num(v,5)+'°';
 const pct=v=>v===null?'—':num(v*100,5)+'%';
+let chosen=1;
+function selectLine(n){
+ chosen=clamp(n,0,model.lines.length-1);
+ inspect();request()
+}
+$('prev').onclick=()=>selectLine(chosen-1);
+$('next').onclick=()=>selectLine(chosen+1);
+$('pick').onchange=e=>selectLine(+e.target.value);
+$('overlay').onchange=()=>request();
+$('rows').onclick=e=>{
+ const row=e.target.closest('tr');
+ if(row)selectLine(row.sectionRowIndex)
+};
+function inspect(){
+ const {lines,dc,e,ac}=model,{wave:w,amp:a,d,sym:r,f}=s;
+ const n=Math.min(chosen,lines.length-1),h=lines[n],pick=$('pick');
+ if(pick.length!==lines.length)pick.replaceChildren(...lines.map(x=>new Option(label(x.n),x.n)));
+ pick.value=n;
+ $('prev').disabled=!n;$('next').disabled=n===lines.length-1;
+ const old=$('rows').querySelector('.active'),row=$('rows').children[n];
+ if(old){old.classList.remove('active');old.querySelector('button').setAttribute('aria-pressed','false')}
+ if(row){row.classList.add('active');row.querySelector('button').setAttribute('aria-pressed','true')}
+ const tag=label(n),freq=hz(n*f),v=volt(h.peak);
+ $('term').textContent=tag+' · '+(n?n+' × '+hz(f)+' = '+freq:'Mean voltage');
+ $('facts').textContent=(n?'Peak '+v+'   ·   ':'')+'RMS '+volt(h.rms)+(n?'   ·   Phase '+degree(h.angle):'');
+ let eq='',story='',why='',mean='Offset';
+ if(!ac){
+  story=(!f?'At 0 Hz, the generator holds the DC level.':!a?'With zero amplitude, the output stays at the offset.':'At '+num(d*100)+'% duty, the signal stays '+(d?'high.':'low.'))+' All AC components vanish.';
+  mean=f&&a?(d?'High level':'Low level'):'Offset';
+ }else if(pulse(w)){
+  mean=volt(model.lo)+' + '+volt(a)+' × '+num(d,7);
+  const nd=n*d,zero=n&&Math.abs(nd-Math.round(nd))<1e-12;
+  eq='2 × '+volt(a)+' × |sin(π × '+num(nd,8)+')| / ('+n+'π)';
+  if(e)eq+=' × |sinc('+num(n*e,7)+')|';
+  let q=1;while(q<=s.N&&Math.abs(q*d-Math.round(q*d))>1e-12)q++;
+  story='The pulse is high for '+num(100*d,7)+'% of each period. ';
+  if(e)story='The trapezoid has '+num(100*d,7)+'% duty at mid-height. ';
+  story+=q<=s.N?(q===2?'Every even harmonic cancels.':'H'+q+' and its multiples cancel.'):'No duty-cycle null occurs through H'+s.N+'.';
+  why=n?'At '+tag+', n × duty fraction = '+num(nd,9)+(zero?', a whole number. The sine factor is zero.':', so the sine factor is nonzero.'):'The mean is the low level plus the voltage swing times duty.';
+  if(e)why+=' Sloped edges multiply the peak by |sinc(nE)|, where E = '+num(e)+' and sinc(x) = sin(πx)/(πx).';
+ }else if(slope(w)){
+  if(r===0||r===1){
+   eq=volt(a)+' / ('+n+'π)';
+   story='The ramp resets abruptly. Every harmonic is present and peaks fall as 1/n.';
+   why='Reversing the ramp changes phase while preserving peak magnitudes.'
+  }else{
+   eq=volt(a)+' × |sin('+n+'πr)| / ('+n+'²π²r(1 − r))';
+   story=r===.5?'The symmetric triangle has only odd harmonics. Their peaks fall as 1/n².':'The rise fraction r is '+num(r,8)+'. Harmonics cancel whenever nr is a whole number.';
+   why='For '+tag+', nr = '+num(n*r,8)+'. The two slopes meet without a voltage jump, so the peak envelope falls as 1/n².'
+  }
+ }else if(w===0){
+  eq=n===1?volt(a)+' / 2':'0 V';story='A pure sine has just one AC component, H1. Changing the offset moves the mean without changing H1.'
+ }else{
+  const full=w===8;
+  mean=volt(model.lo)+' + '+volt(a)+(full?' × 2':'')+' / π';
+  eq=n%2?(n===1&&!full?volt(a)+' / 2':'0 V'):(full?'4':'2')+' × '+volt(a)+' / [π('+n+'² − 1)]';
+  story=full?'Both half-cycles repeat the same shape. The output repeats at '+hz(2*f)+', so only even input harmonics remain.':'Half-wave rectification leaves H1 and even harmonics. Odd harmonics above H1 cancel.';
+  if(full)why='H1 is zero, so percentages relative to H1 and dBc are undefined.'
+ }
+ if(!n)why='The signed average is '+volt(dc)+'. DC has no phase.';
+ else if(!h.peak)why+=' A zero peak has no defined phase.';
+ $('math').innerHTML=!n?'DC = '+mean+' = '+volt(dc):'A'+n+' = '+(eq.replaceAll('(1π)','π')||'0 V')+(eq&&eq!=='0 V'?' = '+v:'')+'<br>'+tag+'(t) = '+(!h.peak?'0 V':v+' × cos(2π × '+freq+' × t'+(h.angle<0?' − ':' + ')+degree(Math.abs(h.angle))+')');
+ $('pattern').textContent=names[w]+' · '+(n?(h.peak?'Present':'Zero amplitude'):'DC component');
+ $('obs').textContent=story;$('why').textContent=why.trim()
+}
 function table(){
  const rows=model.lines.map(h=>{
   let n=h.n;
-  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'">'+label(n)+'</td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
+  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'"><button>'+label(n)+'</button></td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
  });
  $('rows').innerHTML=rows.join('');
  $('basis').textContent=(s.wave===8&&s.f?'Full-wave output repeats at '+hz(2*s.f)+'. H1 refers to the input. ':'')+'DC is signed in the table. Phase uses a cosine reference. A dash means the value is undefined.'
 }
-$('data').ontoggle=()=>{if(model&&$('data').open)table()};
+$('data').ontoggle=()=>{if(model&&$('data').open){table();inspect()}};
 function update(){
  model=signal(s);
  const {dc,ac,rms,h1,lo,hi}=model,T=1/s.f;
@@ -355,7 +448,7 @@ function update(){
  let pair=pulse(s.wave)?[s.d*T,(1-s.d)*T]:slope(s.wave)?[s.sym*T,(1-s.sym)*T]:null;
  measure('tm',[['Input period',sec(T)],['Vpp',volt(ac?s.amp:0)],...(!pair||!s.f?[['Minimum',volt(ac?lo:dc)],['Maximum',volt(ac?hi:dc)]]:[[pulse(s.wave)?'High time':'Rise time',sec(pair[0])],[pulse(s.wave)?'Low time':'Fall time',sec(pair[1])]])]);
  measure('sm',[['DC mean',volt(dc)],['H1 peak',volt(h1)],['AC RMS',volt(ac)],['Total RMS',volt(rms)]]);
- if($('data').open)table()
+ if(s.f)chosen=Math.min(chosen,s.N);if($('data').open)table();inspect()
 }
 function nice(x){
  let k=10**Math.floor(Math.log10(x||1));
@@ -419,8 +512,17 @@ function drawTime(){
  }else for(let j=0;j<=2*w;j++)g.lineTo(L+j/2,Y(sample(left+j*span/(2*w))));
  g.shadowColor='#ffd00038';g.shadowBlur=5;g.stroke();g.restore();
  let read=s.f?hz(s.f)+'  ·  '+names[wv]+(pulse(wv)?'  ·  '+num(100*s.d)+'% duty':slope(wv)?'  ·  '+num(s.sym*100)+'% rise':''):'Constant voltage  ·  '+volt(dc);
+ const h=model.lines[chosen]||model.lines[0];
+ const component=t=>dc+(h.n?h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180):0);
+ const trace=h.n?'DC + '+label(h.n):'DC';
+ if(checked('overlay')){
+  clip();g.strokeStyle='#55defd';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();
+  const steps=Math.ceil(Math.max(2*w,span*h.n*14));
+  for(let i=0;i<=steps;i++)g.lineTo(L+i*w/steps,Y(component(left+span*i/steps)));
+  g.stroke();g.restore();read+=' · Dashed '+trace
+ }
  if(time.cursor!=null){
-  const t=left+time.cursor*span,y=sample(t);cursor(X(t),Y(y),yellow);read='t = '+sec(t*seconds)+'   ·   V = '+volt(y)
+  const t=left+time.cursor*span,y=sample(t);cursor(X(t),Y(y),yellow);read='t = '+sec(t*seconds)+'   ·   V = '+volt(y)+(checked('overlay')?' · '+trace+' = '+volt(component(t)):'')
  }
  $('tread').textContent=read
 }
@@ -449,6 +551,12 @@ function drawSpectrum(){
  }
  const base=Y(angle?0:y0);
  if(angle)line(L,base,R,base,'#697b8c');
+ const selected=s.f?chosen:0;
+ if(selected>=low&&selected<=high){
+  const x=X(selected),width=Math.max(4,Math.min(40,step*.86));
+  g.fillStyle='#55defd29';g.fillRect(x-width/2,U,width,B-U);
+  line(x,U,x,B,'#80ecff',1,[3,4]);line(x-width/2,B-2,x+width/2,B-2,'#80ecff',3)
+ }
  let nonzero=false;
  clip();
  for(let n=low;n<=high;n++){
@@ -512,11 +620,18 @@ for(const v of [time,spec]){
  c.onpointermove=e=>{
   v.cursor=pos(e);
   if(drag){
+   if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
+   drag.moved=true;
    const {w,h,y0,y1}=v.geom;
    v.left=drag.left-(e.clientX-drag.x)*v.span/w;limit(v);
    if(v===time&&Math.abs(e.clientY-drag.y)>2)v.y=drag.mid+(e.clientY-drag.y)*(y1-y0)/h
   }
   request()
+ };
+ c.onpointerup=e=>{
+  if(v!==spec||!drag||drag.moved||!model)return;
+  const x=v.left+pos(e)*v.span,n=Math.round(x);
+  if(n>=(checked('dc')?0:1)&&n<model.lines.length&&Math.abs(x-n)*v.geom.w/v.span<=Math.max(24,v.geom.w/v.span/2))selectLine(n)
  };
  c.onlostpointercapture=()=>drag=null;
  c.onpointerleave=e=>{if(e.pointerType!=='touch'){v.cursor=null;request()}};
