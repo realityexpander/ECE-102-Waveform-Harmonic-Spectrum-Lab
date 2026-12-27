@@ -4,7 +4,10 @@
 ![Runs offline](https://img.shields.io/badge/runs-offline-FFDD52)
 ![HTML, CSS and JavaScript](https://img.shields.io/badge/HTML-CSS%20%2B%20JavaScript-172D49)
 
-**[Launch the simulator](https://realityexpander.github.io/ECE-102-Waveform-Harmonic-Spectrum-Lab/)** · [Download the offline HTML](https://github.com/realityexpander/ECE-102-Waveform-Harmonic-Spectrum-Lab/raw/refs/heads/main/index.html) · [Student Lab Guide (40-page PDF)](./ECE-102-Duty-Cycle-Fourier-Analysis-Student-Guide.pdf) · [10 experiments](#student-experiments)
+**[Launch the simulator](https://realityexpander.github.io/ECE-102-Waveform-Harmonic-Spectrum-Lab/)** 
+· [Download the offline HTML](https://github.com/realityexpander/ECE-102-Waveform-Harmonic-Spectrum-Lab/raw/refs/heads/main/index.html) 
+· [Student Lab Guide (40-page PDF)](./ECE-102-Duty-Cycle-Fourier-Analysis-Student-Guide.pdf) 
+· [10 experiments](#student-experiments)
 
 **What happens to the spectrum when you shorten a pulse?** Start with a 1 kHz square wave and change the duty cycle from 50% to 25%. The second harmonic appears, the fourth stays missing, and the average voltage drops by half. Watch all three changes on the same screen.
 
