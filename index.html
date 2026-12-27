@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V6</title>
+<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V7</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--panel:#121c29;--field:#0b1420;--line:#2b394b;--muted:#acbdd1;--ink:#f3f7fc;--yellow:#ffda50;--cyan:#55defd;--orange:#ffab57;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -270,13 +270,111 @@ button:disabled{opacity:.45;cursor:default}
  #rotor .spinGuide{display:block}
  #rotor button{padding:6px 8px}
 }
+main{gap:11px}
+#layout{padding:7px 8px;font-weight:600;color:var(--ink);width:100px}
+#series{grid-row:auto}
+#generator>.head{padding-bottom:12px}
+section>.head,.minor>summary{cursor:pointer}
+section>.head h2{margin:0}
+section>.head button.fold{font:inherit;letter-spacing:inherit;display:inline-flex;white-space:normal;text-align:left;color:inherit;padding:3px 0;border:0;background:none;justify-content:flex-start}
+button.fold:after{content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);margin:-4px 6px 0 6px}
+.shut button.fold:after{transform:rotate(-45deg);margin:0 5px 0 4px}
+section>.head:hover .fold,.minor>summary:hover,#data summary:hover{color:var(--cyan)}
+.shut>:not(.head),.shut>.head>:not(svg,h2,.foldNote),#data:not([open]) .legend{display:none!important}
+.shut>.head,#generator.shut>.head,#data:not([open]) summary{border-bottom:0;padding:8px 16px;min-height:44px;gap:9px}
+.shut>.head h2,#data:not([open]) h2{font-size:15px}
+#inspect.shut>.head{border:0}
+.foldNote{display:none;font:12px var(--mono);color:#b8cede;margin-left:auto}
+.shut .foldNote{display:block}
+.shut .foldNote.lit{color:var(--cyan)}
+.instruments.single{grid-template-columns:minmax(0,1fr);gap:11px}
+.minor>summary{font-size:13px;padding:9px 18px;font-weight:600;display:flex;align-items:center;justify-content:space-between;background:#111b28;border-top:1px solid var(--line)}
+.minor>summary:after{font-size:17px}
+#switches{border:0}
+#build{padding-top:12px}
+#rc{--accent:var(--cyan)}
+.rcToggle,.rcTools label{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px}
+#rcGrid{display:grid;grid-template-columns:minmax(262px,24%) minmax(0,1fr);gap:22px;padding:0 18px}
+#rcControls{padding:10px 14px;background:var(--field);border:1px solid var(--line);border-radius:8px;font-size:13px}
+#rcControls select{width:51px}#rcControls .field{padding-right:0}#rcControls .field input{width:103px;font-size:14px}
+#rcType button{font-weight:600;font-size:13px;padding:6px}
+#rcType button[aria-pressed=true]{background:#123243;border-color:var(--cyan);color:var(--cyan)}
+#circuit{width:100%;height:88px;color:var(--cyan);margin:4px auto;font:14px var(--mono)}
+#rcControls input[type=range]{--c:var(--cyan);margin:10px 0 16px}
+#rcGraph{min-width:0;display:flex;flex-direction:column}
+#rcGraph .plot{margin:0}
+.rcButtons{gap:6px}
+.rcButtons button,.rcTools button{padding:6px 9px;font-size:12px}
+#match{color:var(--cyan)}
+#matchNote{margin-top:8px}
+.rcTools{margin:0 0 9px;flex-wrap:wrap;font:13px var(--mono)}
+.rcTools select{font:bold 13px var(--mono);color:var(--cyan)}
+.rcTools .flex{gap:7px}
+#bode{height:285px;touch-action:pan-y}
+#bodeRead{color:var(--ink);line-height:1.4}
+#rcMeters{grid-template-columns:repeat(5,minmax(0,1fr))}
+#rcMeters b{font-size:clamp(13px,1vw,16px)}
+#rcMeters div:first-child b,#rcMeters div:nth-child(4) b,.rcCell{color:var(--cyan)}
+#rcDerive{margin:10px 18px;font-size:13px;line-height:1.6}
+#rcEquation{font:14px/1.5 var(--mono);color:var(--cyan)}
+body:not(.rcOn) .rcCell{display:none}
+#data:not([open]) summary:after{margin-left:auto;transform:rotate(-90deg)}
+@media(max-width:990px){
+ .instruments{gap:11px}
+ #rcGrid{gap:12px;padding:0 12px}
+ #rcMeters{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
+ #rcMeters div:nth-child(4){border:0}
+ #rcMeters div:last-child{grid-column:span 2}
+}
+@media(max-width:760px){
+ #rcGrid{grid-template-columns:minmax(0,1fr)}
+ #circuit{height:72px}
+ #rcControls{padding:10px}
+ #rc>.head .rcToggle{margin-left:0}
+ .shut .foldNote{font-size:11px}
+ .shut>.head,#generator.shut>.head,#data:not([open]) summary{padding:8px 11px}
+ #layout{width:78px;padding:6px 3px}
+ #rcMeters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #rcMeters div:nth-child(4){border-left:1px solid var(--line)}
+ #rcMeters div:last-child{border:0}
+ #rcAt{font-size:11px}
+ #rcGrid{padding:0 9px}
+ #bode{height:280px}
+}
+@media(max-width:600px){
+ .shut .foldNote{display:none}
+ #rc.shut .foldNote.lit{display:inline-block}
+ #rc>.head{flex-wrap:wrap}
+ #rc>.head .rcToggle{width:100%;margin-top:4px}
+ #rcControls .field input{width:90px}
+ #rcControls .row{gap:4px}
+ #rcAt{order:3;width:100%}
+ #rcType button{font-size:12px}
+ .wrap{gap:6px}.wrap .logo{display:none}
+ .wrap h1{font-size:15px}
+ #series .head{flex-wrap:wrap}
+}
+#layout{flex:0 0 auto;min-width:82px}
+#harmonics summary:after{display:none}
+#harmonics summary h2:after{content:"";display:inline-block;width:7px;height:7px;transform:rotate(-45deg);border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);margin:0 5px 1px 10px}
+#harmonics details[open] summary h2:after{transform:rotate(45deg);margin-bottom:4px}
+#inspect.shut>.head,#series.shut>.head,#rotor.shut>.head{min-height:44px;padding:8px 16px}
+@media(max-width:600px){
+ #layout{min-width:76px;font-size:12px}
+ #generator.shut>.head,#inspect.shut>.head,#series.shut>.head,#rotor.shut>.head{padding:8px 11px}
+ .wrap button{flex-shrink:0}
+ .wrap h1{font-size:14px}
+ #rc.shut .foldNote.lit{font-size:10px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <div class="logo"><svg width="28" height="28" viewBox="0 0 30 30" style="stroke-width:2.4"><path d="M2 20H8V7H17V23H24V12H28"/></svg></div>
 <h1>Waveform &amp; Harmonic Spectrum Lab</h1><span class="tag">ECE-102</span>
-<button id="reset" class="push" aria-label="Reset all" title="Reset all"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg><span>Reset all</span></button>
+<select class="push" aria-label="Section layout" title="Choose a layout or open and close every section" id="layout"><option value="" disabled selected>Layout</option><option value="main">Essentials</option><option value="rc">RC lab</option><option value="wave">Reconstruction</option><option value="spin">Phasors</option><option value="all">Expand all</option><option value="none">Collapse all</option></select>
+<button id="reset" aria-label="Reset all" title="Reset all"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg><span>Reset all</span></button>
 <button id="help" aria-label="Lab guide" title="Lab guide"><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.3a2.35 2.35 0 1 1 3.4 2.1Q10 10 10 11.5M10 14v.2"/></svg><span>Lab guide</span></button>
 </div></header>
 <main>
@@ -313,11 +411,43 @@ button:disabled{opacity:.45;cursor:default}
 <div class="plot"><canvas tabindex="0" id="spec" aria-label="Harmonic spectrum"></canvas><div class="reading" id="sread"></div></div>
 <div class="measure" id="sm"></div>
 </section>
+</div>
+<section id="rc">
+<div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 4v16h18M4 7h5c4 0 4 8 11 10"/></svg><h2>RC filter &amp; Bode plots</h2>
+<label class="push rcToggle"><input type="checkbox" id="rcShow"> Show output on scope</label></div>
+<div id="rcGrid">
+<div id="rcControls">
+<div class="presets" id="rcType"><button data-kind="lp" aria-pressed="true">Low-pass</button><button data-kind="hp" aria-pressed="false">High-pass</button></div>
+<svg id="circuit" viewBox="0 0 290 87" role="img" aria-label="RC circuit">
+<path d="M38 25H73M145 25H250M195 25V34M195 68V76H38M195 76H250"/>
+<circle cx="195" cy="25" r="2.5" fill="currentColor"/>
+<g id="lowWire"><path d="M73 25l6-8 10 16 10-16 10 16 10-16 10 16 10-16 6 8M195 34V47M180 47h30M180 54h30M195 54v14"/></g>
+<g id="highWire"><path d="M73 25h32M105 13v24M113 13v24M113 25h32M195 34l-6 4 12 6-12 6 12 6-12 6 6 6"/></g>
+<g fill="#091420"><circle cx="38" cy="25" r="3"/><circle cx="38" cy="76" r="3"/><circle cx="250" cy="25" r="3"/><circle cx="250" cy="76" r="3"/></g>
+<g fill="#e7f2fc" stroke="none" text-anchor="middle"><text x="29" y="54">Vin</text><text x="253" y="54">Vout</text><text x="109" y="53" id="rTop">R</text><text x="170" y="54" id="rSide">C</text></g></svg>
+<div class="row"><label for="res">Resistance</label><div class="field"><input id="res" type="number" min="0" step="any" value="10"><select id="rUnit" aria-label="Resistance unit"><option value="1">Ω</option><option value="1000" selected>kΩ</option><option value="1000000">MΩ</option></select></div></div>
+<input id="resSlide" type="range" min="0" max="8" step="0.001" value="4" aria-label="Resistance from 1 ohm to 100 megohms">
+<div class="row"><label for="cap">Capacitance</label><div class="field"><input id="cap" type="number" min="0" step="any" value="10"><select id="cUnit" aria-label="Capacitance unit"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">µF</option><option value=".001">mF</option></select></div></div>
+<input id="capSlide" type="range" min="-12" max="-1" step="0.001" value="-8" aria-label="Capacitance from 1 picofarad to 100 millifarads">
+<div class="row rcButtons"><button id="match">Match cutoff</button><button id="rcReset">Reset RC</button></div>
+<div class="small" id="matchNote"></div>
+</div>
+<div id="rcGraph">
+<div class="flex rcTools"><label>Inspect <select id="rcPick" aria-label="Inspect harmonic on Bode plots"></select></label><span id="rcAt"></span>
+<div class="flex push"><button id="rcMinus" aria-label="Decrease sum order">−</button><span id="rcOrder"></span><button id="rcPlus" aria-label="Increase sum order">+</button></div></div>
+<div class="plot"><canvas id="bode" tabindex="0" aria-label="RC gain and phase versus logarithmic frequency. Use arrow keys to inspect harmonic orders."></canvas><div class="reading" id="bodeRead"></div></div>
+</div></div>
+<div class="measure" id="rcMeters"></div>
+<details id="rcMath" class="minor"><summary>How the filter changes the sum</summary>
+<div id="rcDerive"><div id="rcEquation"></div><p id="rcObservation"></p>
+<p>The filter input is the cyan sum through N, including edits and switches. Each output peak equals its input peak times the gain. Add the filter phase to the input phase. The low-pass passes DC, and the high-pass blocks it. These steady-state calculations assume an ideal source and no load.</p></div></details>
+</section>
+
 <section id="series" aria-label="Fourier reconstruction">
 <div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 4h16v3M3 4l9 8-9 8h16v-3"/></svg>
 <h2>Fourier reconstruction</h2><button id="jumpRotor" aria-controls="rotor">Rotating phasors ↓</button>
 <div class="flex push"><span><i></i>Original</span><label><input type="checkbox" checked id="showSum"><i></i>Show sum on scope</label></div></div>
-<div id="tune" role="group" aria-label="Harmonic amplitude and phase">
+<details id="tuneFold" class="minor" open><summary>Amplitude and phase</summary><div id="tune" role="group" aria-label="Harmonic amplitude and phase">
 <div>
 <div class="flex"><label for="editPick">Edit harmonic</label><select id="editPick"></select></div>
 <output id="editState"></output>
@@ -342,7 +472,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="compareText"><b>Source · dashed</b><div id="before"></div><b>Edited · solid</b><div id="after"></div></div>
 </div>
 </div>
-<div id="build">
+</details><div id="build">
 <div>
 <div id="transport">
 <button id="play"><svg viewBox="0 0 16 16"><path d="M3 1L15 8L3 15Z"/></svg>Play</button>
@@ -355,8 +485,8 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 <div><div id="results" class="measure"></div><div id="powerTrack"><div id="powerBar"></div></div></div>
 </div>
-<div id="switches">
-<div class="flex"><h3>Harmonic switches</h3>
+<details id="switchFold" class="minor" open><summary>Harmonic switches</summary><div id="switches">
+<div class="flex"><label for="page">Orders</label>
 <select id="page" aria-label="Harmonics shown in switches"></select>
 <div class="flex push" id="filters" role="group" aria-label="Set switches for all harmonic orders">
 <button data-action="all" title="Restore all harmonic switches without changing N">Enable all</button>
@@ -365,7 +495,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="bank" role="group" aria-label="Toggle harmonics in the sum"></div>
 <div class="key"><b>✓ Enabled</b><b>× Muted</b><span>+ Raise N through this order</span><span>* Edited</span><output id="mixCount"></output></div>
 </div>
-<details id="explain"><summary title="Expand to see the Fourier series and error calculation"><strong id="sumName"></strong><span id="insight"></span></summary>
+</details><details id="explain"><summary title="Expand to see the Fourier series and error calculation"><strong id="sumName"></strong><span id="insight"></span></summary>
 <p class="formula">S<sub>N</sub>(t) = DC + Σ<sub>enabled n ≤ N</sub> Bₙ cos(2πnf₀t + θₙ)</p>
 <p id="expansion" class="formula"></p>
 <p>Aₙ and φₙ describe the source peak and phase. Bₙ and θₙ describe the sum, with Bₙ = 0 for muted orders. Both use a cosine reference. Each term is orthogonal to the others over one input period, so their mean squares add.</p>
@@ -373,7 +503,7 @@ button:disabled{opacity:.45;cursor:default}
 <p>N is the highest order. The AC power ratio compares the sum with the original across the same resistance. Amplifying a term can push it above 100%. The bar fills to 100% and becomes striped above that. A phase change alone preserves power.</p>
 <p>RMS error includes the source above N plus the difference between corresponding terms through N. Each order contributes (Aₙ² + Bₙ² − 2AₙBₙ cos(θₙ − φₙ))/2 to the mean squared error. DC is shared and cancels in the difference.</p>
 </details>
-</section></div>
+</section>
 <section id="rotor" aria-labelledby="spinHeading">
 <div class="head">
 <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10" cy="14" r="8"/><circle cx="17" cy="10" r="5"/><path d="M10 14l7-4 2-4"/></svg>
@@ -405,7 +535,7 @@ button:disabled{opacity:.45;cursor:default}
 </details></div>
 </section>
 <section id="inspect">
-<div class="head"><h2>Source harmonic inspector</h2>
+<div class="head"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><h2>Source harmonic inspector</h2>
 <div class="flex"><button id="prev" aria-label="Previous component">‹</button><select id="pick" aria-label="Selected component"></select><button id="next" aria-label="Next component">›</button></div>
 <div id="sendToSum"><button id="gatePick"></button><button id="solo" title="Keep DC and only this harmonic">Solo</button></div>
 <span class="small">Select a peak or row</span>
@@ -413,13 +543,19 @@ button:disabled{opacity:.45;cursor:default}
 <div class="inside" aria-live="polite"><div><h3 id="term"></h3><div id="math"></div><div id="facts"></div></div>
 <div><h3 id="pattern"></h3><div id="obs"></div><div id="why"></div></div></div>
 </section>
-<section><details open id="data"><summary class="head"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg><h2>Harmonic table</h2><div class="legend push"><span><i style="--color:var(--yellow)"></i>DC</span><span><i style="--color:var(--cyan)"></i>Fundamental</span><span><i style="--color:white"></i>Odd ≥ 3</span><span><i style="--color:var(--orange)"></i>Even</span></div></summary>
-<div class="tablewrap"><table><thead><tr><th>Component</th><th>In sum</th><th>Sum peak ∠ phase</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<section id="harmonics"><details id="data"><summary class="head"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 4v16"/></svg><h2>Harmonic table</h2><div class="legend push"><span><i style="--color:var(--yellow)"></i>DC</span><span><i style="--color:var(--cyan)"></i>Fundamental</span><span><i style="--color:white"></i>Odd ≥ 3</span><span><i style="--color:var(--orange)"></i>Even</span></div></summary>
+<div class="tablewrap"><table><thead><tr><th>Component</th><th>In sum</th><th>Sum peak ∠ phase</th><th class="rcCell">RC peak ∠ phase</th><th>Frequency</th><th>Peak (V)</th><th>RMS (V)</th><th>Relative to H1</th><th>dBc</th><th>Phase (°)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="note" id="basis"></div>
 </details></section>
 </main>
-<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V6-16.38-12.27.2026</code><button id="source">View source ↗</button></footer>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V7-16.53-12.27.2026</code><button id="source">View source ↗</button></footer>
 <dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
+<h3>Choose a layout</h3>
+<p>Click any section title to fold or reopen it. Layout offers Essentials, RC lab, Reconstruction and Phasors, plus Expand all and Collapse all. The browser remembers section visibility locally when available. Reset all restores the signal and filter settings while keeping your layout. Closing a section pauses its playback.</p>
+<h3>Explore the RC filter</h3>
+<p>Choose RC lab and turn on Show output on scope. The white dashed trace is the filtered cyan Fourier sum, including its DC component, cutoff order N, switches and edits. The yellow trace and spectrum remain the ideal generator signal. A finite sum can ring near a jump. Output assumes an ideal source, no loading and sinusoidal steady state.</p>
+<p>With 10 kΩ and 10 nF, the cutoff is about 1.592 kHz. Choose H1 and Match cutoff to set R so this harmonic falls at the corner. Both filters pass about 70.7% of the input peak there. The low-pass adds −45° and the high-pass adds +45°. The high-pass also removes DC.</p>
+<p>Pick any harmonic using the menu or click near a marker on either Bode plot. The curves show the filter response including at frequencies where the sum has no signal. The table adds a filtered column when the output trace is enabled. The rotating phasors still represent the filter input.</p>
 <h3>Watch the sum form</h3>
 <p>Choose Rotating phasors below the scope, then Rotate. Select H3 under Follow and watch it turn three times per input cycle. The vertical projection of each vector adds to the DC mean. Their final tip tracks the cyan waveform. The dashed yellow trace is the original signal.</p>
 <p>Pause at 90° with the default square wave and N = 5. H1 and H5 point up, and H3 points down. Lower N to 2 and then raise it to 3 to see what H3 subtracts. Try changing its phase by 180° and repeat. Rotation advances signal time independently of Play, which adds orders to the sum.</p>
@@ -646,7 +782,7 @@ $('lock').onchange=()=>{spec.scale=null;request()};
 $('help').onclick=()=>$('guide').showModal();
 $('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
 $('reset').onclick=()=>{
- resetRotor();edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ resetRC();resetRotor();edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
  resetView(time);resetView(spec);sync()
 };
 function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
@@ -724,12 +860,12 @@ function inspect(){
 function table(){
  const rows=model.lines.map(h=>{
   let n=h.n;
-  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'"><button>'+label(n)+'</button></td><td>'+(n?'<button class="gate" data-n="'+n+'"></button>':'Always')+'</td><td class="mixCell">'+(n?'':volt(model.dc))+'</td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
+  return '<tr class="'+(h.peak?'':'zero')+'"><td style="color:'+color(n)+'"><button>'+label(n)+'</button></td><td>'+(n?'<button class="gate" data-n="'+n+'"></button>':'Always')+'</td><td class="mixCell">'+(n?'':volt(model.dc))+'</td><td class="rcCell"></td><td>'+hz(n*s.f)+'</td><td>'+num(n?h.peak:model.dc,7)+'</td><td>'+num(h.rms,7)+'</td><td>'+pct(h.rel)+'</td><td>'+db(h.db)+'</td><td>'+degree(h.angle)+'</td></tr>'
  });
  $('rows').innerHTML=rows.join('');syncRows();
- $('basis').textContent=(s.wave===8&&s.f?'Full-wave output repeats at '+hz(2*s.f)+'. H1 refers to the input. ':'')+'An asterisk marks an edited harmonic. The sum column shows the active contribution. The other measurements describe the source. DC is signed in the table. Phase uses a cosine reference. A dash means the value is undefined.'
+ $('basis').textContent=(s.wave===8&&s.f?'Full-wave output repeats at '+hz(2*s.f)+'. H1 refers to the input. ':'')+'An asterisk marks an edited harmonic. The sum feeds the RC filter. The RC column shows its steady-state output when the scope overlay is enabled. The other measurements describe the source. DC is signed in the table. Phase uses a cosine reference. A dash means the value is undefined.'
 }
-$('data').ontoggle=()=>{if(model&&$('data').open){table();inspect()}};
+$('data').ontoggle=()=>{if(model&&$('data').open){table();inspect();rcTableDirty=true}saveLayout();request()};
 // N is the last order in the partial sum. s.N limits the analyzer and the slider.
 let order=5,series,timer=null;
 // Harmonic switches are independent of the source spectrum and the moving cutoff.
@@ -1149,7 +1285,7 @@ function chart(v,y0,y1,ny,fmt){
 function drawTime(){
  const {sample,lo,hi,dc,ac,shift,e}=model;
  const overlayPeak=ac&&checked('overlay')&&chosen?Math.abs(dc-s.offset)+(model.lines[chosen]?.peak||0):0;
- const autoDiv=Math.max((ac?s.amp:Math.max(1,Math.abs(dc)))/6,checked('showSum')?series.extent/3.85:0,overlayPeak/3.85);
+ const autoDiv=Math.max(checked('rcShow')?rcResult.extent/3.85:0,(ac?s.amp:Math.max(1,Math.abs(dc)))/6,checked('showSum')?series.extent/3.85:0,overlayPeak/3.85);
  const div=+value('volts')||nice(autoDiv);
  const mid=time.y??(ac?s.offset:dc),span=time.span,left=time.left;
  const {g,X,Y,line,xtick,clip,cursor,L,R,U,B,w}=chart(time,mid-4*div,mid+4*div,8,t=>volt(Math.abs(t)<div*1e-9?0:t));
@@ -1179,19 +1315,28 @@ function drawTime(){
   for(let i=0;i<=steps;i++)g.lineTo(L+i*w/steps,Y(series.curve(left+span*i/steps)));
   g.stroke();g.restore()
  }
+ const filtered=checked('rcShow');
+ if(filtered){
+  clip();g.strokeStyle='#fff';g.lineWidth=2.2;g.setLineDash([9,4]);g.beginPath();
+  const steps=Math.ceil(Math.max(w*2,series.top*span*10));
+  for(let j=0;j<=steps;j++)g.lineTo(L+j*w/steps,Y(rcResult.curve(left+span*j/steps)));
+  g.stroke();g.restore()
+ }
  let read=s.f?hz(s.f)+'  ·  '+names[wv]+(pulse(wv)?'  ·  '+num(100*s.d)+'% duty':slope(wv)?'  ·  '+num(s.sym*100)+'% rise':''):'Constant voltage  ·  '+volt(dc);
  const h=model.lines[chosen]||model.lines[0];
  const component=t=>dc+(h.n?h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180):0);
  const trace=h.n?'DC + '+label(h.n):'DC';
  if(visible)read+=' · Sum '+series.name;
+ if(filtered)read+=' · White dashed '+rcName();
  if(checked('overlay')){
-  clip();g.strokeStyle='#ffffff';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();
+  clip();g.strokeStyle=filtered?'#ffab57':'#ffffff';g.lineWidth=2;g.setLineDash(filtered?[2,4]:[6,4]);g.beginPath();
   const steps=Math.ceil(Math.max(2*w,span*h.n*14));
   for(let i=0;i<=steps;i++)g.lineTo(L+i*w/steps,Y(component(left+span*i/steps)));
-  g.stroke();g.restore();read+=' · Dashed '+trace
+  g.stroke();g.restore();read+=(filtered?' · Dotted ':' · Dashed ')+trace
  }
  if(time.cursor!=null){
   const t=left+time.cursor*span,y=sample(t);cursor(X(t),Y(y),yellow);read='t = '+sec(t*seconds)+'   ·   V = '+volt(y)+(checked('overlay')?' · '+trace+' = '+volt(component(t)):'');
+  if(filtered)read+=' · RC '+volt(rcResult.at(t));
   if(visible){
    const sum=series.at(t),err=y-sum;
    read+=' · Sum '+volt(sum)+' · Error '+volt(Math.abs(err)<s.amp*1e-12?0:err);
@@ -1521,8 +1666,8 @@ function syncRotor(){
  }
  paintRotor()
 }
-$('jumpRotor').onclick=()=>{$('rotor').scrollIntoView({block:'start'});$('runRotor').focus({preventScroll:true})};
-$('spinEdit').onclick=()=>{$('tune').scrollIntoView({block:'center'});$('editPeak').focus({preventScroll:true})};
+$('jumpRotor').onclick=()=>{fold('rotor',true);$('rotor').scrollIntoView({block:'start'});$('runRotor').focus({preventScroll:true})};
+$('spinEdit').onclick=()=>{fold('series',true);$('tuneFold').open=true;$('tune').scrollIntoView({block:'center'});$('editPeak').focus({preventScroll:true})};
 $('runRotor').onclick=toggleRotor;
 $('spinZero').onclick=()=>seekRotor(0);
 $('spinBack').onclick=()=>stepRotor(-5);$('spinNext').onclick=()=>stepRotor(5);
@@ -1555,8 +1700,254 @@ spinCanvas.onlostpointercapture=()=>rotor.drag=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRotor()});
 new ResizeObserver(()=>{rotor.series=null;request()}).observe(spinCanvas);
 
+// Display preferences are separate from experiment settings.
+const panels=['generator','scope','spectrum','rc','series','rotor','inspect','harmonics'];
+const layouts={main:panels.slice(0,3),rc:['generator','scope','rc'],wave:['scope','spectrum','series'],spin:['series','rotor'],all:panels,none:[]};
+const layoutKey='ece102.harmonics.v7.sections';
+const isOpen=id=>id==='harmonics'?$('data').open:!$(id).classList.contains('shut');
+function saveLayout(){
+ try{localStorage.setItem(layoutKey,JSON.stringify({sections:panels.filter(isOpen),tune:$('tuneFold').open,switches:$('switchFold').open}))}catch{}
+}
+function fold(id,open,save=true){
+ if(id==='harmonics')$('data').open=open;
+ else{
+  $(id).classList.toggle('shut',!open);
+  $(id).querySelector('button.fold').setAttribute('aria-expanded',String(open));
+  if(!open&&id==='rotor')stopRotor();
+  if(!open&&id==='series')pauseSum()
+ }
+ document.querySelector('.instruments').classList.toggle('single',isOpen('scope')!==isOpen('spectrum'));
+ if(save)saveLayout();
+ request()
+}
+function setLayout(list){
+ for(const id of panels)fold(id,list.includes(id),false);
+ saveLayout()
+}
+function initLayout(){
+ for(const id of panels.slice(0,-1)){
+  const head=$(id).querySelector('.head'),title=head.querySelector('h2');
+  const b=document.createElement('button');b.className='fold';b.textContent=title.textContent;
+  title.replaceChildren(b);
+  const note=document.createElement('span');note.id=id+'Note';note.className='foldNote';head.append(note);
+  head.addEventListener('click',e=>{
+   if(!b.contains(e.target)&&e.target.closest('button,input,select,label,a,.tools'))return;
+   fold(id,!isOpen(id))
+  })
+ }
+ let pref;
+ try{pref=JSON.parse(localStorage.getItem(layoutKey))}catch{}
+ $('tuneFold').open=pref?.tune!==false;$('switchFold').open=pref?.switches!==false;
+ for(const id of ['tuneFold','switchFold'])$(id).ontoggle=saveLayout;
+ setLayout(Array.isArray(pref?.sections)?pref.sections:layouts.main);
+ $('layout').onchange=e=>{
+  const k=e.target.value;
+  if(k==='all'||k==='none'||k==='wave'||k==='spin'){
+   $('tuneFold').open=$('switchFold').open=k!=='none'
+  }
+  if(k==='rc')$('rcShow').checked=true;
+  setLayout(layouts[k]);e.target.value=''
+ }
+}
+function updateBadges(){
+ spinText('generatorNote',(s.f?names[s.wave]+' · '+hz(s.f):'DC')+' · '+volt(model.dc)+' mean');
+ spinText('scopeNote',sec(s.f?time.span/s.f:.001*time.span)+' span');
+ spinText('spectrumNote','H1–H'+s.N);
+ spinText('seriesNote','N = '+series.k+' · '+series.terms.length+' active');
+ spinText('rotorNote',series.terms.length+' vectors');
+ spinText('inspectNote',label(s.f?chosen:0)+' · '+hz(s.f*chosen));
+ spinText('rcNote',rcName()+' · '+hz(rcResult.fc)+(checked('rcShow')?' · On':''));
+ $('rcNote').classList.toggle('lit',checked('rcShow'))
+}
+const rcDefaults=()=>({r:1e4,c:1e-8,kind:'lp'});
+let rc=rcDefaults(),rcResult=null,rcTableDirty=true,rcCursor=null,rcGeom=null,rcWasOn=false;
+const rcName=()=>rc.kind==='lp'?'Low-pass':'High-pass';
+function rcResponse(freq,fc,kind){
+ const x=freq/fc,d=Math.hypot(1,x),hp=kind==='hp';
+ const gain=hp?x/d:1/d;
+ return {gain,db:20*Math.log10(gain),angle:hp?(freq?Math.atan2(1,x)*180/PI:null):-Math.atan(x)*180/PI}
+}
+function rcTransform(h,f,fc,kind){
+ const tr=rcResponse(f*h.n,fc,kind),peak=h.peak*tr.gain;
+ let a=(h.angle||0)+(tr.angle||0);
+ if(a>180)a-=360;if(a<=-180)a+=360;
+ return {n:h.n,peak,rms:peak/Math.SQRT2,angle:peak?(Math.abs(a)<1e-10?0:a):null,gain:tr.gain,shift:tr.angle}
+}
+function filteredSum(input,mean,f,center,config){
+ const {r,c,kind}=config,fc=1/(TAU*r*c),dc=kind==='lp'?mean:0;
+ const terms=input.terms.map(t=>rcTransform(t,f,fc,kind));
+ const curve=periodicCurve(dc,terms,input.top);
+ let extent=Math.abs(dc-center),count=Math.max(128,input.top*24);
+ for(let i=0;i<count;i++)extent=Math.max(extent,Math.abs(curve(i/count)-center));
+ const at=t=>terms.reduce((v,h)=>v+h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180),dc);
+ const rms=Math.sqrt(terms.reduce((v,h)=>v+h.peak*h.peak/2,dc*dc));
+ return {fc,dc,terms,curve,extent,at,rms,input,r,c,kind,byN:new Map(terms.map(t=>[t.n,t]))}
+}
+function resetRC(){
+ rc=rcDefaults();$('rcShow').checked=false;rcCursor=null;rcResult=null;syncRCControls()
+}
+function syncRCControls(keep=''){
+ for(const [id,key,unit] of [['res','r','rUnit'],['cap','c','cUnit']]){
+  const v=rc[key],slide=$(id+'Slide');
+  if(id!==keep){
+   const opt=Array.from($(unit).options).reverse().find(o=>+o.value<=v*(1+1e-12));
+   $(unit).value=(opt||$(unit).options[0]).value;
+   $(id).value=num(v/+value(unit),8)
+  }
+  slide.value=Math.log10(v);
+  slide.style.setProperty('--pos',(slide.value-slide.min)/(slide.max-slide.min)*100+'%');
+  slide.setAttribute('aria-valuetext',eng(v,key==='r'?'Ω':'F',6))
+ }
+ for(const b of $('rcType').children)b.setAttribute('aria-pressed',b.dataset.kind===rc.kind);
+ const lp=rc.kind==='lp';
+ $('lowWire').style.display=lp?'':'none';$('highWire').style.display=lp?'none':'';
+ spinText('rTop',lp?'R':'C');spinText('rSide',lp?'C':'R');
+ $('circuit').setAttribute('aria-label',lp?'Series resistor, output across capacitor':'Series capacitor, output across resistor');
+ request()
+}
+for(const [id,key,unit,lo,hi] of [['res','r','rUnit',1,1e8],['cap','c','cUnit',1e-12,.1]]){
+ function readComponent(commit){
+  const v=+value(id)*+value(unit);
+  if(value(id)&&Number.isFinite(v)&&(commit||v>=lo&&v<=hi))rc[key]=clamp(v,lo,hi);
+  syncRCControls(commit?'':id)
+ }
+ $(id).oninput=()=>readComponent(false);
+ $(id).onchange=()=>readComponent(true);
+ $(id).onblur=()=>{if(!value(id))syncRCControls()};
+ $(id).onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+ $(unit).onchange=()=>readComponent(true);
+ $(id+'Slide').oninput=e=>{rc[key]=+(10**+e.target.value).toPrecision(6);syncRCControls()}
+}
+$('rcType').onclick=e=>{if(e.target.dataset.kind){rc.kind=e.target.dataset.kind;syncRCControls()}};
+$('rcReset').onclick=()=>{rc=rcDefaults();rcCursor=null;syncRCControls()};
+$('rcShow').onchange=()=>request();
+$('rcPick').onchange=e=>selectLine(+e.target.value);
+$('rcMinus').onclick=()=>changeOrder(order-1);$('rcPlus').onclick=()=>changeOrder(order+1);
+$('match').onclick=()=>{if(s.f&&chosen){rc.r=clamp(1/(TAU*chosen*s.f*rc.c),1,1e8);syncRCControls()}};
+function syncFilter(){
+ const on=checked('rcShow'),open=isOpen('rc');
+ document.body.classList.toggle('rcOn',on);
+ const change=!rcResult||rcResult.input!==series||rcResult.kind!==rc.kind||rcResult.r!==rc.r||rcResult.c!==rc.c;
+ if(change){
+  rcResult=filteredSum(series,model.dc,s.f,model.ac?s.offset:model.dc,rc);
+  rcTableDirty=true
+ }
+ if(on&&$('data').open&&(rcTableDirty||!rcWasOn)){
+  for(const row of $('rows').children){
+   const n=row.sectionRowIndex,h=rcResult.byN.get(n);
+   row.querySelector('.rcCell').textContent=!n?volt(rcResult.dc):h?phasorText(h):'—'
+  }
+  rcTableDirty=false
+ }
+ rcWasOn=on;
+ if(!open)return;
+ const n=s.f?chosen:0,f=n*s.f,fc=rcResult.fc,resp=rcResponse(f,fc,rc.kind);
+ const pick=$('rcPick');
+ if(pick.length!==model.lines.length)pick.replaceChildren(...model.lines.map(h=>new Option(label(h.n),h.n)));
+ pick.value=n;
+ const b=rcResult.byN.get(n),a=series.terms.find(h=>h.n===n);
+ const desired=1/(TAU*f*rc.c);
+ $('match').disabled=!f||desired<1||desired>1e8;
+ spinText('matchNote',!f?'Select H1 or higher to match cutoff.':$('match').disabled?'Adjust C to bring R within 1 Ω–100 MΩ.':'Match cutoff sets R to '+eng(desired,'Ω',5)+' for H'+n+'.');
+ spinText('rcAt',hz(f)+' · '+db(resp.db)+' dB · '+degree(resp.angle));
+ spinText('rcOrder','N = '+series.k);
+ $('rcPlus').disabled=!model.ac||series.k>=s.N;$('rcMinus').disabled=!series.k;
+ const meters=[['Cutoff frequency',hz(fc)],['Time constant',sec(rc.r*rc.c)],[label(n)+' input',!n?volt(model.dc):a?phasorText(a):'0 V'],[label(n)+' output',!n?volt(rcResult.dc):b?phasorText(b):'0 V'],['Total output RMS',volt(rcResult.rms)]];
+ if($('rcMeters').dataset.memo!==JSON.stringify(meters)){
+  measure('rcMeters',meters);$('rcMeters').dataset.memo=JSON.stringify(meters)
+ }
+ spinText('rcEquation','fc = 1 / (2πRC) = '+hz(fc)+' · x = f / fc · H(f) = '+(rc.kind==='lp'?'1 / (1 + jx)':'jx / (1 + jx)'));
+ spinText('rcObservation',!n?'The DC output is '+volt(rcResult.dc)+'.':label(n)+' at '+hz(f)+' receives '+pct(resp.gain)+' of its input peak with a '+degree(resp.angle)+' shift.'+(!a?' This order is '+(n>series.k?'above N':muted.has(n)?'muted':'at zero amplitude')+'.':''));
+ drawBode()
+}
+function drawBode(){
+ const c=$('bode'),w=c.clientWidth,h=c.clientHeight;
+ if(!w||!h)return;
+ const d=Math.min(2.5,devicePixelRatio||1);
+ if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+ const {fc,kind}=rcResult,lp=kind==='lp',n=s.f?chosen:0;
+ const left=47,right=w-19,span=right-left,logC=Math.log10(fc);
+ const logF=s.f?Math.log10(s.f):logC;
+ const min=Math.floor(Math.min(logC-1.5,logF-.18)),max=Math.ceil(Math.max(logC+1.5,logF+Math.log10(s.N)+.18));
+ const X=log=>left+span*(log-min)/(max-min);
+ const floor=-Math.ceil(Math.max(40,(lp?max-logC:logC-min)*20+.01)/20)*20;
+ const dbY=v=>25+v/floor*98,degY=v=>162+((lp?0:90)-v)/90*90;
+ const line=(...args)=>spinLine(g,...args),txt=(str,x,y,col='#b8cede',align='center')=>spinWrite(g,str,x,y,col,align,'11px monospace');
+ const labelStep=Math.max(1,Math.ceil(66*(max-min)/span));
+ for(let i=min;i<=max;i++){
+  const x=X(i);
+  if(span/(max-min)>85)for(const a of [2,3,4,5,6,7,8,9])if(i<max)line(X(i+Math.log10(a)),25,X(i+Math.log10(a)),252,'#152334');
+  line(x,25,x,252,'#27394a');
+  if((i-min)%labelStep===0){
+   const str=hz(10**i),r=3.5*str.length+2;
+   txt(str,clamp(x,left-r/2,w-r),269)
+  }
+ }
+ for(let i=0;i<=4;i++){
+  const dbVal=floor*i/4,ang=(lp?0:90)-i*22.5;
+  for(const [y,v] of [[dbY(dbVal),String(dbVal)],[degY(ang),ang+'°']]){
+   line(left,y,right,y,'#2b3a4c');txt(v,left-6,y,undefined,'right')
+  }
+ }
+ const cx=X(logC);
+ line(cx,20,cx,252,'#ffda50',1.4,[5,4]);
+ txt('Gain (dB)',left,11,'#55defd','left');txt('Phase (°)',left,146,'#f3f7fc','left');
+ txt('Cutoff '+hz(fc),right,11,'#ffda50','right');
+ for(const [key,Y,col] of [['db',dbY,'#55defd'],['angle',degY,'#f3f7fc']]){
+  g.beginPath();g.lineWidth=2.2;g.strokeStyle=col;
+  for(let i=0;i<=span;i++){
+   const z=min+i*(max-min)/span;
+   g.lineTo(left+i,Y(rcResponse(10**z,fc,kind)[key]))
+  }
+  g.stroke();
+  spinDot(g,cx,Y(key==='db'?-3.01029995664:lp?-45:45),4,'#ffda50','#071320');
+  let last=-100;
+  for(const t of series.terms){
+   const x=X(Math.log10(t.n*s.f));if(x-last<6||t.n===n)continue;
+   spinDot(g,x,Y(rcResponse(t.n*s.f,fc,kind)[key]),2.3,'#06111b',col);
+   last=x
+  }
+  if(n){
+   const x=X(Math.log10(n*s.f)),y=Y(rcResponse(n*s.f,fc,kind)[key]);
+   if(key==='db')line(x,23,x,252,'#ffab57',1,[2,4]);
+   spinDot(g,x,y,6,'transparent','#ffab57')
+  }
+ }
+ rcGeom={left,right,min,max};
+ if(rcCursor!==null){
+  const log=min+rcCursor*(max-min),f=10**log,x=X(log),v=rcResponse(f,fc,kind);
+  line(x,22,x,252,'#fff',1.1,[3,3]);
+  for(const y of [dbY(v.db),degY(v.angle)])spinDot(g,x,y,4,'#0a1521','#fff');
+  spinText('bodeRead',hz(f)+' · '+db(v.db)+' dB · '+degree(v.angle)+' · '+pct(v.gain)+' of input')
+ }else spinText('bodeRead','Yellow cutoff · −3.01 dB · '+(lp?'−45°':'+45°')+(n?'   |   Orange ring · H'+n:'   |   DC lies outside the log axis'))
+}
+function bodePosition(e){
+ return clamp((e.clientX-$('bode').getBoundingClientRect().left-rcGeom.left)/(rcGeom.right-rcGeom.left),0,1)
+}
+$('bode').onpointermove=e=>{if(rcGeom){rcCursor=bodePosition(e);drawBode()}};
+$('bode').onpointerleave=()=>{rcCursor=null;if(rcResult&&isOpen('rc'))drawBode()};
+$('bode').onclick=e=>{
+ if(!rcGeom||!s.f)return;
+ const {min,max}=rcGeom,log=min+bodePosition(e)*(max-min);
+ let q=clamp(Math.floor(10**log/s.f),1,s.N);
+ if(q<s.N&&log>Math.log10(s.f)+.5*(Math.log10(q)+Math.log10(q+1)))q++;
+ rcCursor=null;selectLine(q)
+};
+$('bode').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();rcCursor=null;selectLine(e.key==='Home'?1:e.key==='End'?s.N:chosen+(e.key==='ArrowRight'?1:-1))
+};
+new ResizeObserver(()=>request()).observe($('bode'));
+syncRCControls();
+
 function render(){
- frame=0;if(dirty){update();dirty=false}drawTime();drawSpectrum();syncRotor()
+ frame=0;if(dirty){update();dirty=false}
+ syncFilter();
+ if(isOpen('scope'))drawTime();
+ if(isOpen('spectrum'))drawSpectrum();
+ if(isOpen('rotor'))syncRotor();
+ updateBadges()
 }
 for(const v of [time,spec]){
  const c=$(v.id);
@@ -1597,7 +1988,7 @@ for(const v of [time,spec]){
  };
  new ResizeObserver(()=>request()).observe(c)
 }
-sync()
+initLayout();sync()
 </script>
 </body>
 </html>
