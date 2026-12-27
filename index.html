@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V8</title>
+<title>ECE-102 · Waveform &amp; Harmonic Spectrum Lab · V10</title>
 <style>
 :root{color-scheme:dark;--bg:#0a1019;--panel:#121c29;--field:#0b1420;--line:#2b394b;--muted:#acbdd1;--ink:#f3f7fc;--yellow:#ffda50;--cyan:#55defd;--orange:#ffab57;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
@@ -421,13 +421,83 @@ body:not(.rcOn) .rcCell{display:none}
  #pLesson,#pSteps{padding:10px}
 }
 
+#pwm .head{flex-wrap:wrap}
+#pModes{gap:4px}
+#pModes button,#trGraph button{padding:6px 10px;font-size:12px}
+#pModes button[aria-pressed=true],#trError[aria-pressed=true]{background:#123243;color:var(--cyan);border-color:var(--cyan)}
+#trGraph{min-width:0;display:flex;flex-direction:column;gap:9px}
+.trOptions,#trTransport,.trOptions label{display:flex;align-items:center;gap:8px}
+.trOptions{flex-wrap:wrap;gap:8px 15px}
+.trOptions label{color:#d9e6f6;font-size:13px}
+.trOptions .field input{color:var(--yellow);width:72px;font-size:14px}
+.trOptions select,#trLegend select{min-height:29px}
+#trDemo{color:var(--cyan);margin-left:auto}
+#trGraph .plot{display:flex;flex-direction:column;flex:1;margin:0}
+#trCanvas{flex:1 1 292px;height:292px;min-height:265px;touch-action:pan-y}
+#trRead{color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+#trLegend .legend{width:auto;order:0;gap:10px}
+#trLegend b{font-weight:500}
+#trLegend i{border-top:3px solid var(--cyan);border-radius:0;width:16px;height:0}
+#trLegend #trAltKey i{border-top:2px dashed var(--orange)}
+#trLegend #trRefKey i{border-top:2px dotted white}
+#trTransport{flex-wrap:wrap}
+#trRun{background:var(--cyan);color:var(--field);width:65px}
+#trSeek{flex:1;min-width:60px;--c:var(--cyan)}
+#trMeters div:nth-child(3) b{color:var(--cyan)}
+#trMeters div:nth-child(4) b{color:var(--yellow)}
+#trLesson,#trSteps{border-top:1px solid var(--line);padding:10px 18px;color:#cfdef0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#trSummary,#trSteps code{color:var(--ink);font:14px/1.65 var(--mono)}
+#trCompareText{color:var(--orange)}
+#trSteps code{display:block;margin:3px 0 9px}
+@media(max-width:1090px){
+ #trDemo{margin-left:0}
+ .trOptions{gap:8px}
+ #trLegend{gap:6px}
+}
+@media(max-width:760px){
+ #trGraph{grid-row:1}
+ #trCanvas{height:295px;flex:0 0 295px}
+ #trGraph button,#pModes button{padding:6px 8px}
+ #trSeek{flex-basis:100%;order:4}
+ #trTransport{justify-content:space-between;gap:5px}
+ #trLegend .legend{gap:8px;font-size:11px}
+ #trLesson,#trSteps{padding:10px}
+ .trOptions label{font-size:12px;gap:5px}
+ .trOptions .field input{width:60px}
+ #pModes{margin-left:0}
+}
+
+.loadBox{margin:0 18px 12px;border:1px solid #34495d;border-radius:8px;overflow:hidden;background:#0c1622}
+.loadBox>summary{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13px;font-weight:600}
+.loadBox>summary:after{margin-left:auto}
+.loadBox>summary:hover,.loadBox[open]>summary{color:var(--cyan);background:#112334}
+.loadBox>summary span{font:12px/1.4 var(--mono);color:#d1e2f2}
+.loadBody{display:flex;align-items:center;flex-wrap:wrap;gap:9px 24px;padding:12px 14px;border-top:1px solid var(--line)}
+.loadEdit{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;flex:1 1 505px;font-size:13px}
+.loadEdit .field{padding-right:0}
+.loadEdit .field input{width:88px;font-size:14px}
+.loadEdit .field select{width:58px}
+.loadEdit .field:has(:disabled){opacity:.45}
+.loadEdit .flex{gap:6px;flex-wrap:wrap}
+.loadPresets{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
+.loadPresets button{font-size:12px;padding:6px 9px}
+.loadPresets button:first-child{color:var(--cyan)}
+#pDividerDemo{color:var(--yellow)}
+.loadMath{font:12px/1.7 var(--mono);color:#d2deeb;overflow-wrap:anywhere;flex:1 1 300px}
+.loadMath strong{font-weight:600;color:var(--yellow)}
+.loadMath span{color:var(--cyan)}
+.loadMath p{margin:0}
+#pDiagram,#circuit{font:600 15px var(--mono);color:var(--cyan)}
+#pDiagram{width:clamp(230px,20vw,310px);max-width:100%}
+@media(max-width:990px){.loadBox{margin:0 11px 10px}.loadBody{gap:8px 14px}.loadEdit{flex-basis:100%}}
+@media(max-width:680px){.loadBox>summary{display:grid;grid-template-columns:1fr auto;gap:4px}.loadBox>summary span{grid-row:2;grid-column:1/-1}.loadBox>summary:after{grid-row:1;grid-column:2}.loadEdit>div.flex{justify-content:space-between;width:100%}.loadEdit>label{padding:4px 0;cursor:pointer}.loadBody{padding:10px}.loadEdit{gap:7px}.loadEdit .field input{width:72px}.loadEdit .field select{width:52px}#pDiagram{margin:auto}.loadMath{font-size:11px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <div class="logo"><svg width="28" height="28" viewBox="0 0 30 30" style="stroke-width:2.4"><path d="M2 20H8V7H17V23H24V12H28"/></svg></div>
 <h1>Waveform &amp; Harmonic Spectrum Lab</h1><span class="tag">ECE-102</span>
-<select class="push" aria-label="Section layout" title="Choose a layout or open and close every section" id="layout"><option value="" disabled selected>Layout</option><option value="main">Essentials</option><option value="pwm">PWM to DC</option><option value="rc">RC lab</option><option value="wave">Reconstruction</option><option value="spin">Phasors</option><option value="all">Expand all</option><option value="none">Collapse all</option></select>
+<select class="push" aria-label="Section layout" title="Choose a layout or open and close every section" id="layout"><option value="" disabled selected>Layout</option><option value="main">Essentials</option><option value="pwm">PWM to DC</option><option value="transient">PWM transients</option><option value="rc">RC lab</option><option value="wave">Reconstruction</option><option value="spin">Phasors</option><option value="all">Expand all</option><option value="none">Collapse all</option></select>
 <button id="reset" aria-label="Reset all" title="Reset all"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 7"/></svg><span>Reset all</span></button>
 <button id="help" aria-label="Lab guide" title="Lab guide"><svg width="16" height="16" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7.7 7.3a2.35 2.35 0 1 1 3.4 2.1Q10 10 10 11.5M10 14v.2"/></svg><span>Lab guide</span></button>
 </div></header>
@@ -455,13 +525,22 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="head">
 <svg width="22" height="22" viewBox="0 0 24 24"><path d="M1 12h3V4h6v8h5V4h6v8h2M2 20q5-4 10-2t10 0"/></svg>
 <h2>PWM to DC</h2>
-<div class="push small">RC low-pass · Steady state</div>
+<div class="presets push" id="pModes" role="group" aria-label="PWM experiment"><button data-mode="steady" aria-pressed="true">Steady state</button><button data-mode="startup" aria-pressed="false">Startup</button><button data-mode="step" aria-pressed="false">Duty step</button></div>
 </div>
 <div id="pwmOff" hidden><span id="pwmReason"></span><button id="pwmStart">Use rectangular PWM</button></div>
 <div id="pwmMain">
+<details class="loadBox" id="pLoading"><summary>Circuit loading <span id="pStatus"></span></summary>
+ <div class="loadBody"><div class="loadEdit">
+ <div class="flex"><label for="pRS">Source Rs</label><div class="field"><input type="number" id="pRS" step="any" min="0" aria-label="Source resistance Rs"><select id="pRSU" aria-label="Source resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></div></div>
+ <div class="flex"><label for="pRL">Load RL</label><div class="field"><input type="number" id="pRL" step="any" min="0" aria-label="Load resistance RL"><select id="pRLU" aria-label="Load resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></div></div>
+ <label class="flex"><input type="checkbox" id="pOpen" checked> Open load</label>
+ <div class="loadPresets"><button id="pIdeal" title="Zero source resistance and open load">Ideal</button><button id="pBench" title="50 Ω source with a 1 MΩ instrument input">50 Ω / 1 MΩ</button><button id="pEqual" title="Copy the current filter resistance to the load">Set RL = R</button><button id="pDividerDemo" title="Set 0–5 V, 50% duty at 100 kHz, R and RL to 10 kΩ, Rs to zero and C to 10 nF">Divider demo</button></div>
+ </div><svg id="pDiagram" viewBox="0 0 310 100" role="img"></svg>
+ <div class="loadMath"><strong id="pThevenin"></strong><p id="pDivider"></p><span id="pCorner"></span><br><span id="pEffect"></span><p>Ideal → current · Shared by both labs</p></div>
+ </div></details>
 <div id="pwmGrid">
 <div id="pwmControls">
-<div class="row"><label for="pDuty">Duty cycle</label><div class="field"><input type="number" min="0" max="100" step="any" id="pDuty">%</div></div>
+<div class="row"><label id="pDutyLabel" for="pDuty">Duty cycle</label><div class="field"><input type="number" min="0" max="100" step="any" id="pDuty">%</div></div>
 <input type="range" min="0" max="100" step=".1" id="pDutySlide" aria-label="PWM duty cycle in percent">
 <div class="presets" id="pDutySteps"></div>
 <div class="row pGap"><label for="pFreq">Switching</label><div class="field"><input type="number" min="0" step="any" id="pFreq"><select id="pFreqUnit" aria-label="PWM frequency unit"><option value="1">Hz</option><option value="1000">kHz</option><option value="1000000">MHz</option><option value="1000000000">GHz</option></select></div></div>
@@ -477,6 +556,30 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="row"><label for="pTarget">Target DC</label><div class="field"><input type="number" id="pTarget" step="any" value="1.25">V</div><button id="pApply">Set duty</button></div>
 <div id="pTargetMsg" class="small" aria-live="polite"></div>
 </div>
+<div id="trGraph" hidden>
+<div class="trOptions">
+<label id="trBefore">Initial duty <span class="field"><input type="number" id="trOld" min="0" max="100" step="any" value="25">%</span></label>
+<label id="trCharge">Initial voltage <span class="field"><input type="number" id="trV" min="-1500" max="1500" step="any" value="0">V</span></label>
+<label>Settle to <select id="trTol"><option value=".05">5%</option><option value=".02">2%</option><option value=".01" selected>1%</option><option value=".001">0.1%</option></select></label>
+<label>Compare <select id="trCompare"><option value="0">Off</option><option value=".5">½ C</option><option value="2">2× C</option><option value="5">5× C</option><option value="10">10× C</option></select></label>
+<button id="trDemo" title="Set generator to 0–5 V at 100 kHz, R to 10 kΩ, C to 10 nF, Rs to 0 Ω and open the load">Load 25% → 75% demo</button>
+</div>
+<div class="row" id="trLegend">
+<div class="legend"><span><i></i><b id="trBaseLabel">Output</b></span><span id="trAltKey"><i></i><b id="trAltLabel"></b></span><span id="trRefKey"><i></i><b id="trRefLabel">Final mean</b></span></div>
+<div class="flex"><select id="trRange" aria-label="Transient time span"><option value="auto">Auto span</option><option value="tau">8τ</option><option value="cycle">3 cycles</option><option value="long">10 cycles</option></select>
+<button id="trError" aria-pressed="false" title="Show residual error as a percentage of initial error">Error</button></div>
+</div>
+<div class="plot">
+<canvas id="trCanvas" tabindex="0" aria-label="PWM transient plot. Drag or use arrow keys to move the time cursor. Space runs or pauses."></canvas>
+<div class="reading" id="trRead"></div>
+</div>
+<div id="trTransport">
+<button id="trRun">Run</button><button id="trZero" title="Move to the switching instant">t = 0</button>
+<input type="range" id="trSeek" min="0" max="10000" value="0" aria-label="Transient time cursor">
+<button id="trSettle" title="Move to the calculated settling time">Settling point</button>
+</div>
+</div>
+
 <div id="pGraph">
 <div class="row" id="pBar">
 <div class="legend"><span><i></i>PWM input</span><span><i></i>Capacitor</span><span><i></i>Mean</span></div>
@@ -486,6 +589,10 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="reading" id="pRead"></div></div>
 </div>
 </div>
+<div id="trResults" hidden>
+<div class="measure" id="trMeters"></div>
+<div id="trLesson"><div id="trSummary"></div><div id="trCompareText"></div><div id="trNote"></div></div>
+<details class="minor" id="trMath"><summary>Calculate the response and settling time</summary><div id="trSteps"></div></details></div>
 <div class="measure" id="pMeters"></div>
 <div id="pLesson"><div id="pMeanEq"></div><div id="pInsight"></div></div>
 <details class="minor" id="pMath"><summary>Calculate the ripple step by step</summary>
@@ -510,16 +617,19 @@ body:not(.rcOn) .rcCell{display:none}
 <section id="rc">
 <div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 4v16h18M4 7h5c4 0 4 8 11 10"/></svg><h2>RC filter &amp; Bode plots</h2>
 <label class="push rcToggle"><input type="checkbox" id="rcShow"> Show output on scope</label></div>
+<details class="loadBox" id="rcLoading"><summary>Circuit loading <span id="rcStatus"></span></summary>
+ <div class="loadBody"><div class="loadEdit">
+ <div class="flex"><label for="rcRS">Source Rs</label><div class="field"><input type="number" id="rcRS" step="any" min="0" aria-label="Source resistance Rs"><select id="rcRSU" aria-label="Source resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></div></div>
+ <div class="flex"><label for="rcRL">Load RL</label><div class="field"><input type="number" id="rcRL" step="any" min="0" aria-label="Load resistance RL"><select id="rcRLU" aria-label="Load resistance unit"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></div></div>
+ <label class="flex"><input type="checkbox" id="rcOpen" checked> Open load</label>
+ <div class="loadPresets"><button id="rcIdeal" title="Zero source resistance and open load">Ideal</button><button id="rcBench" title="50 Ω source with a 1 MΩ instrument input">50 Ω / 1 MΩ</button><button id="rcEqual" title="Copy the current filter resistance to the load">Set RL = R</button></div>
+ </div>
+ <div class="loadMath"><strong id="rcThevenin"></strong><p id="rcDivider"></p><span id="rcCorner"></span><br><span id="rcEffect"></span><p>Ideal → current · Shared by both labs</p></div>
+ </div></details>
 <div id="rcGrid">
 <div id="rcControls">
 <div class="presets" id="rcType"><button data-kind="lp" aria-pressed="true">Low-pass</button><button data-kind="hp" aria-pressed="false">High-pass</button></div>
-<svg id="circuit" viewBox="0 0 290 87" role="img" aria-label="RC circuit">
-<path d="M38 25H73M145 25H250M195 25V34M195 68V76H38M195 76H250"/>
-<circle cx="195" cy="25" r="2.5" fill="currentColor"/>
-<g id="lowWire"><path d="M73 25l6-8 10 16 10-16 10 16 10-16 10 16 10-16 6 8M195 34V47M180 47h30M180 54h30M195 54v14"/></g>
-<g id="highWire"><path d="M73 25h32M105 13v24M113 13v24M113 25h32M195 34l-6 4 12 6-12 6 12 6-12 6 6 6"/></g>
-<g fill="#091420"><circle cx="38" cy="25" r="3"/><circle cx="38" cy="76" r="3"/><circle cx="250" cy="25" r="3"/><circle cx="250" cy="76" r="3"/></g>
-<g fill="#e7f2fc" stroke="none" text-anchor="middle"><text x="29" y="54">Vin</text><text x="253" y="54">Vout</text><text x="109" y="53" id="rTop">R</text><text x="170" y="54" id="rSide">C</text></g></svg>
+<svg id="circuit" viewBox="0 0 310 100" role="img"></svg>
 <div class="row"><label for="res">Resistance</label><div class="field"><input id="res" type="number" min="0" step="any" value="10"><select id="rUnit" aria-label="Resistance unit"><option value="1">Ω</option><option value="1000" selected>kΩ</option><option value="1000000">MΩ</option></select></div></div>
 <input id="resSlide" type="range" min="0" max="8" step="0.001" value="4" aria-label="Resistance from 1 ohm to 100 megohms">
 <div class="row"><label for="cap">Capacitance</label><div class="field"><input id="cap" type="number" min="0" step="any" value="10"><select id="cUnit" aria-label="Capacitance unit"><option value="1e-12">pF</option><option value="1e-9" selected>nF</option><option value="1e-6">µF</option><option value=".001">mF</option></select></div></div>
@@ -535,7 +645,7 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="measure" id="rcMeters"></div>
 <details id="rcMath" class="minor"><summary>How the filter changes the sum</summary>
 <div id="rcDerive"><div id="rcEquation"></div><p id="rcObservation"></p>
-<p>The filter input is the cyan sum through N, including edits and switches. Each output peak equals its input peak times the gain. Add the filter phase to the input phase. The low-pass passes DC, and the high-pass blocks it. These steady-state calculations assume an ideal source and no load.</p></div></details>
+<p>The filter input is the cyan sum through N, including edits and switches. Each output peak equals its input peak times the gain. Add the filter phase to the input phase. The low-pass multiplies DC by K. The high-pass blocks DC. At cutoff the gain is K/√2, or 3.01 dB below the passband. Open Circuit loading for the divider and effective resistance.</p></div></details>
 </section>
 
 <section id="series" aria-label="Fourier reconstruction">
@@ -643,17 +753,27 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="note" id="basis"></div>
 </details></section>
 </main>
-<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V8-17.31-12.27.2026</code><button id="source">View source ↗</button></footer>
+<footer><span>© 2026 Chris Athanas · ECE-102 · Waveform &amp; Harmonic Spectrum Lab</span><code>V10-17.48-12.27.2026</code><button id="source">View source ↗</button></footer>
 <dialog id="guide"><div class="flex"><h2>Lab guide</h2><button class="push" onclick="this.closest('dialog').close()">Close</button></div>
 <h3>Choose a layout</h3>
-<p>Click any section title to fold or reopen it. Layout offers Essentials, PWM to DC, RC lab, Reconstruction and Phasors, plus Expand all and Collapse all. The browser remembers section visibility locally when available. Reset all restores the signal and filter settings while keeping your layout. Closing a section pauses its playback.</p>
+<p>Click any section title to fold or reopen it. Layout offers Essentials, PWM to DC, PWM transients, RC lab, Reconstruction and Phasors, plus Expand all and Collapse all. The browser remembers section visibility locally when available. Reset all restores the signal and filter settings while keeping your layout. Closing a section pauses its playback.</p>
+<h3>Try a voltage divider</h3>
+<p>Choose Layout → PWM to DC, expand Circuit loading and select Divider demo. This sets a 0–5 V square wave at 100 kHz, R = 10 kΩ, C = 10 nF, Rs = 0 Ω and RL = 10 kΩ. Predict the average output after removing the load. Click Ideal to check your answer, then choose Set RL = R to reconnect the load.</p>
+<p>With the load connected, the average drops from 2.5 V to 1.25 V. The capacitor sees 5 kΩ, so the time constant falls from 100 µs to 50 µs. The cutoff doubles. Try setting Target DC to 3 V. Even at 100% duty this divider can only deliver 2.5 V.</p>
+<p>Rs is the resistance in series with the generator. RL is the resistance across the output. Clear Open load to edit RL. Source resistance ranges from 0 Ω to 100 MΩ and the connected load from 1 Ω to 100 MΩ. Set RL = R copies the present value once. The 50 Ω / 1 MΩ preset models a source driving a high-resistance instrument through the filter.</p>
+<p>K is the passband voltage gain. Rth is the resistance seen by the capacitor with the generator voltage set to zero. The symbol ∥ means parallel, so A ∥ B = AB/(A + B). In the low-pass circuit, Rth = (Rs + R) ∥ RL. For the high-pass, Rth = Rs + (R ∥ RL). The capacitor, resistors and generator are otherwise ideal. Both labs share the component settings.</p>
+<h3>Watch capacitor startup and duty changes</h3>
+<p>Choose Layout → PWM transients. Select Load 25% → 75% demo for a 100 kHz pulse from 0 to 5 V with 10 kΩ and 10 nF. This resets the shared generator and components to the demo values with an ideal source and open load. Compare the solid cyan response with the dashed orange trace for twice the capacitance. Run the cursor or drag it across the chart.</p>
+<p>Startup begins at your chosen capacitor voltage. Duty step assumes the old pulse has already reached periodic steady state and applies the final duty at a new cycle boundary. The generator duty is the final setting. Both views use the RC low-pass with the selected loading before Fourier edits and ignore generator phase.</p>
+<p>The final output still ripples. Settling measures the distance to the final periodic waveform at the same point in each cycle. Choose Error to see that distance as a percentage of its initial value. At 1%, only one hundredth of the initial difference remains. Each triangle marks the time when its trace reaches the chosen threshold. If the pulses are too close together to see, the graph shows the duty level and a shaded ripple envelope. The cursor still reads the instantaneous voltage.</p>
+<p>A larger capacitance usually reduces ripple and lengthens settling time. The comparison changes only the dashed trace.</p>
 <h3>Convert PWM to DC</h3>
-<p>Choose Layout → PWM to DC. This lab shares the rectangular generator and the RC values. Its output is always the voltage across the capacitor of an ideal, unloaded low-pass filter. If another waveform is active, use the button in this section to switch to PWM.</p>
-<p>Start with 0–5 V and 50% duty. Compare 1 kHz, 10 kHz and 100 kHz with 10 kΩ and 10 nF. The average stays at 2.5 V. At 100 kHz, select Ripple zoom to inspect the small swing around that mean. Try a target of 1.25 V, then choose Set duty.</p>
+<p>Choose Layout → PWM to DC. This lab shares the rectangular generator and the RC values. Its output is always the voltage across the capacitor in the low-pass circuit. If another waveform is active, use the button in this section to switch to PWM.</p>
+<p>Choose Ideal under Circuit loading. Start with 0–5 V and 50% duty. Compare 1 kHz, 10 kHz and 100 kHz with 10 kΩ and 10 nF. The average stays at 2.5 V. At 100 kHz, select Ripple zoom to inspect the small swing around that mean. Try a target of 1.25 V, then choose Set duty.</p>
 <p>Changing R or C affects both labs. The PWM plot starts at the rising edge and uses the exact periodic charge and discharge curves. It ignores generator phase, harmonic edits and the Fourier cutoff. The RC lab filters the selected finite Fourier sum, so its output can differ, particularly at sharp edges. A larger RC time constant reduces ripple but slows the response to a duty change.</p>
 <h3>Explore the RC filter</h3>
-<p>Choose RC lab and turn on Show output on scope. The white dashed trace is the filtered cyan Fourier sum, including its DC component, cutoff order N, switches and edits. The yellow trace and spectrum remain the ideal generator signal. A finite sum can ring near a jump. Output assumes an ideal source, no loading and sinusoidal steady state.</p>
-<p>With 10 kΩ and 10 nF, the cutoff is about 1.592 kHz. Choose H1 and Match cutoff to set R so this harmonic falls at the corner. Both filters pass about 70.7% of the input peak there. The low-pass adds −45° and the high-pass adds +45°. The high-pass also removes DC.</p>
+<p>Choose RC lab and turn on Show output on scope. The white dashed trace is the filtered cyan Fourier sum, including its DC component, cutoff order N, switches and edits. The yellow trace and spectrum remain the ideal generator signal. A finite sum can ring near a jump. Each harmonic is filtered in steady state with the selected source and load resistances.</p>
+<p>With Ideal selected, 10 kΩ and 10 nF, the cutoff is about 1.592 kHz. Choose H1 and Match cutoff to set R so this harmonic falls at the corner. At cutoff the gain is 70.7% of the passband gain. A dotted horizontal line marks the passband when loading causes appreciable attenuation. The low-pass adds −45° and the high-pass adds +45°. The high-pass also removes DC.</p>
 <p>Pick any harmonic using the menu or click near a marker on either Bode plot. The curves show the filter response including at frequencies where the sum has no signal. The table adds a filtered column when the output trace is enabled. The rotating phasors still represent the filter input.</p>
 <h3>Watch the sum form</h3>
 <p>Choose Rotating phasors below the scope, then Rotate. Select H3 under Follow and watch it turn three times per input cycle. The vertical projection of each vector adds to the DC mean. Their final tip tracks the cyan waveform. The dashed yellow trace is the original signal.</p>
@@ -1801,17 +1921,18 @@ new ResizeObserver(()=>{rotor.series=null;request()}).observe(spinCanvas);
 
 // Display preferences are separate from experiment settings.
 const panels=['generator','scope','spectrum','pwm','rc','series','rotor','inspect','harmonics'];
-const layouts={main:panels.slice(0,3),pwm:['pwm'],rc:['generator','scope','rc'],wave:['scope','spectrum','series'],spin:['series','rotor'],all:panels,none:[]};
-const layoutKey='ece102.harmonics.v8.sections';
+const layouts={main:panels.slice(0,3),pwm:['pwm'],transient:['pwm'],rc:['generator','scope','rc'],wave:['scope','spectrum','series'],spin:['series','rotor'],all:panels,none:[]};
+const layoutKey='ece102.harmonics.v10.sections';
 const isOpen=id=>id==='harmonics'?$('data').open:!$(id).classList.contains('shut');
 function saveLayout(){
- try{localStorage.setItem(layoutKey,JSON.stringify({sections:panels.filter(isOpen),tune:$('tuneFold').open,switches:$('switchFold').open}))}catch{}
+ try{localStorage.setItem(layoutKey,JSON.stringify({pLoad:$('pLoading').open,rcLoad:$('rcLoading').open,pwmMode:trMode,sections:panels.filter(isOpen),tune:$('tuneFold').open,switches:$('switchFold').open}))}catch{}
 }
 function fold(id,open,save=true){
  if(id==='harmonics')$('data').open=open;
  else{
   $(id).classList.toggle('shut',!open);
   $(id).querySelector('button.fold').setAttribute('aria-expanded',String(open));
+  if(!open&&id==='pwm')trStop();
   if(!open&&id==='rotor')stopRotor();
   if(!open&&id==='series')pauseSum()
  }
@@ -1838,15 +1959,19 @@ function initLayout(){
  try{pref=JSON.parse(localStorage.getItem(layoutKey))}catch{}
  $('tuneFold').open=pref?.tune!==false;$('switchFold').open=pref?.switches!==false;
  for(const id of ['tuneFold','switchFold'])$(id).ontoggle=saveLayout;
+ $('pLoading').open=!!pref?.pLoad;$('rcLoading').open=!!pref?.rcLoad;
+ setPWMMode(pref?.pwmMode||'steady',false);
  setLayout(Array.isArray(pref?.sections)?pref.sections:layouts.main);
  $('layout').onchange=e=>{
   const k=e.target.value;
   if(k==='all'||k==='none'||k==='wave'||k==='spin'){
    $('tuneFold').open=$('switchFold').open=k!=='none'
   }
+  if(k==='none')$('pLoading').open=$('rcLoading').open=false;
   if(k==='rc')$('rcShow').checked=true;
+  if(k==='pwm'||k==='transient')setPWMMode(k==='pwm'?'steady':'step',false);
   setLayout(layouts[k]);e.target.value='';
-  if(k==='pwm')$('pwm').scrollIntoView({block:'nearest'})
+  if(k==='pwm'||k==='transient')$('pwm').scrollIntoView({block:'nearest'})
  }
 }
 function updateBadges(){
@@ -1859,32 +1984,137 @@ function updateBadges(){
  spinText('rcNote',rcName()+' · '+hz(rcResult.fc)+(checked('rcShow')?' · On':''));
  $('rcNote').classList.toggle('lit',checked('rcShow'))
 }
-const rcDefaults=()=>({r:1e4,c:1e-8,kind:'lp'});
+const rcDefaults=()=>({r:1e4,c:1e-8,kind:'lp',rs:0,rl:Infinity});
 let rc=rcDefaults(),rcResult=null,rcTableDirty=true,rcCursor=null,rcGeom=null,rcWasOn=false;
 const rcName=()=>rc.kind==='lp'?'Low-pass':'High-pass';
-function rcResponse(freq,fc,kind){
+// Source resistance is in series with the generator. The load always shunts the output.
+// Rth is measured across the capacitor with the voltage source shorted.
+function parallel(a,b){return b===Infinity?a:a*b/(a+b)}
+function network({r,c,rs=0,rl=Infinity,kind},type=kind){
+ const lp=type==='lp',branch=lp?r+rs:parallel(r,rl);
+ const rt=lp?parallel(branch,rl):rs+branch;
+ const k=lp?1/(1+branch/rl):1/(1+rs/branch);
+ return {rt,k,tau:rt*c,fc:1/(TAU*rt*c),pass:20*Math.log10(k)}
+}
+function matchR(f,{c,rs,rl,kind}){
+ if(!f)return NaN;
+ const rt=1/(TAU*f*c),p=kind==='lp'?rt:rt-rs;
+ if(p<=0||p>=rl)return NaN;
+ const r=p/(1-p/rl)-(kind==='lp'?rs:0);
+ return r>=1-1e-10&&r<=1e8*(1+1e-12)?clamp(r,1,1e8):NaN
+}
+function diagram(id,lp){
+ const el=$(id),signature=[lp,!!rc.rs,rc.rl===Infinity].join('/');
+ if(el.dataset.signature===signature)return;
+ el.dataset.signature=signature;
+ const zig='l5 -7 8 14 8 -14 8 14 8 -14 8 14 5 -7';
+ const side='l-6 4 12 7 -12 7 12 7 -12 7 6 4';
+ const source=rc.rs?'M41 31'+zig:'M41 31H91';
+ const shunt=rc.rl===Infinity?'':'M247 31V42'+side+'V90';
+ const series=lp?'M111 31'+zig+'M193 31V55M180 55H206M180 63H206M193 63V90':
+ 'M111 31H132M132 19V43M140 19V43M140 31H161M193 31V42'+side+'V90';
+ el.setAttribute('aria-label','Vin through '+(rc.rs?'source resistance and ':'')+(lp?'series R to shunt C':'series C to shunt R')+(rc.rl===Infinity?', open load':', with load resistor across output'));
+ el.innerHTML=`<path d="M21 31H41M91 31H111M161 31H285M21 90H285 ${source} ${series} ${shunt}"/>
+ <g fill="currentColor"><circle cx="193" cy="31" r="2.5"/><circle cx="193" cy="90" r="2.5"/>${shunt?'<circle cx="247" cy="31" r="2.5"/><circle cx="247" cy="90" r="2.5"/>':''}</g>
+ <g fill="#091420"><circle cx="21" cy="31" r="3"/><circle cx="21" cy="90" r="3"/><circle cx="285" cy="31" r="3"/><circle cx="285" cy="90" r="3"/></g>
+ <g fill="#edf5ff" stroke="none" text-anchor="middle"><text x="22" y="65">Vin</text><text x="285" y="65">Vout</text><text x="136" y="14">${lp?'R':'C'}</text><text x="170" y="65">${lp?'C':'R'}</text>
+ <g fill="#ffda50"><text x="66" y="14">${rc.rs?'Rs':'Rs = 0'}</text><text x="241" y="14">${shunt?'RL':'Open'}</text></g></g>`
+}
+let loadingKey='';
+function loadReadings(){
+ const key=[rc.r,rc.c,rc.kind,rc.rs,rc.rl,model.dc,$('pLoading').open,$('rcLoading').open].join('/');
+ if(loadingKey===key)return;
+ loadingKey=key;
+ for(const id of ['p','rc']){
+  const pwm=id==='p',lp=pwm||rc.kind==='lp',net=network(rc,lp?'lp':'hp');
+  const {rt,k,fc,pass}=net,ideal=rc.rs===0&&rc.rl===Infinity;
+  const name=lp?'DC gain':'High-frequency gain';
+  const status=ideal?'Ideal source · Open load':'Rs '+eng(rc.rs,'Ω')+' · RL '+(rc.rl===Infinity?'open':eng(rc.rl,'Ω'));
+  spinText(id+'Status',status+' · '+name+' '+pct(k));
+  if(!$(id+'Loading').open)continue;
+  const eq=lp?'Rth = (Rs + R) ∥ RL':'Rth = Rs + (R ∥ RL)';
+  spinText(id+'Thevenin',eq+' = '+eng(rt,'Ω',5));
+  spinText(id+'Divider',lp&&rc.rl===Infinity?'K = 1 with an open load':(lp?'K = RL / (Rs + R + RL)':'K = (R ∥ RL) / [Rs + (R ∥ RL)]')+' = '+num(k,6));
+  spinText(id+'Corner','Cutoff '+hz(1/(TAU*rc.r*rc.c))+' → '+hz(fc));
+  spinText(id+'Effect',pwm?'Mean '+volt(model.dc)+' → '+volt(model.dc*k):
+   'Passband 0 dB → '+db(pass)+' dB');
+ }
+}
+function syncLoading(){
+ for(const id of ['p','rc']){
+  const open=rc.rl===Infinity;
+  $(id+'Open').checked=open;
+  $(id+'RL').disabled=$(id+'RLU').disabled=open;
+  for(const key of ['RS','RL']){
+   const field=$(id+key),unit=$(id+key+'U'),v=key==='RS'?rc.rs:open?lastLoad:rc.rl;
+   if(document.activeElement===field||document.activeElement===unit){
+    field.min=(key==='RS'?0:1)/+unit.value;field.max=1e8/+unit.value;continue
+   }
+   unit.value=v>=1e6?'1000000':v>=1000?'1000':'1';
+   field.min=(key==='RS'?0:1)/+unit.value;field.max=1e8/+unit.value;field.value=num(v/+unit.value,9)
+  }
+ }
+ diagram('circuit',rc.kind==='lp');diagram('pDiagram',true)
+}
+let lastLoad=10000;
+function setLoad(rs,rl){
+ rc.rs=rs;rc.rl=rl;if(Number.isFinite(rl))lastLoad=rl;
+ syncRCControls()
+}
+for(const id of ['p','rc']){
+ $(id+'Loading').ontoggle=()=>{request();saveLayout()};
+ $(id+'Open').onchange=e=>setLoad(rc.rs,e.target.checked?Infinity:lastLoad);
+ $(id+'Ideal').onclick=()=>setLoad(0,Infinity);
+ $(id+'Bench').onclick=()=>setLoad(50,1e6);
+ $(id+'Equal').onclick=()=>setLoad(rc.rs,rc.r);
+ for(const key of ['RS','RL']){
+  const el=$(id+key),unit=$(id+key+'U'),source=key==='RS',min=source?0:1;
+  el.title=source?'0 Ω to 100 MΩ':'1 Ω to 100 MΩ';
+  el.onfocus=()=>{el.min=min/+unit.value;el.max=1e8/+unit.value};
+  function commit(final){
+   const raw=+el.value*+unit.value;
+   if(el.value!==''&&Number.isFinite(raw)&&(final||raw>=min&&raw<=1e8)){
+    const v=clamp(raw,min,1e8);
+    setLoad(source?v:rc.rs,source?rc.rl:v)
+   }
+   if(final)el.value=num((source?rc.rs:rc.rl)/+unit.value,9)
+  }
+  el.oninput=()=>commit(false);
+  el.onblur=()=>commit(true);
+  el.onkeydown=e=>{if(e.key==='Enter')el.blur()};
+  unit.onchange=()=>commit(true)
+ }
+}
+$('pDividerDemo').onclick=()=>{
+ resetPWMView();setPWMMode('steady');
+ rc.r=10000;rc.c=1e-8;rc.kind='lp';setLoad(0,10000);
+ s.wave=1;s.d=.5;s.amp=5;s.offset=2.5;s.phase=0;time.y=null;
+ setFreq(1e5)
+};
+
+function rcResponse(freq,fc,kind,k=1){
  const x=freq/fc,d=Math.hypot(1,x),hp=kind==='hp';
- const gain=hp?x/d:1/d;
+ const gain=k*(hp?x/d:1/d);
  return {gain,db:20*Math.log10(gain),angle:hp?(freq?Math.atan2(1,x)*180/PI:null):-Math.atan(x)*180/PI}
 }
-function rcTransform(h,f,fc,kind){
- const tr=rcResponse(f*h.n,fc,kind),peak=h.peak*tr.gain;
+function rcTransform(h,f,fc,kind,k=1){
+ const tr=rcResponse(f*h.n,fc,kind,k),peak=h.peak*tr.gain;
  let a=(h.angle||0)+(tr.angle||0);
  if(a>180)a-=360;if(a<=-180)a+=360;
  return {n:h.n,peak,rms:peak/Math.SQRT2,angle:peak?(Math.abs(a)<1e-10?0:a):null,gain:tr.gain,shift:tr.angle}
 }
 function filteredSum(input,mean,f,center,config){
- const {r,c,kind}=config,fc=1/(TAU*r*c),dc=kind==='lp'?mean:0;
- const terms=input.terms.map(t=>rcTransform(t,f,fc,kind));
+ const {r,c,kind,rs,rl}=config,net=network(config),{fc,k}=net,dc=kind==='lp'?mean*k:0;
+ const terms=input.terms.map(t=>rcTransform(t,f,fc,kind,k));
  const curve=periodicCurve(dc,terms,input.top);
  let extent=Math.abs(dc-center),count=Math.max(128,input.top*24);
  for(let i=0;i<count;i++)extent=Math.max(extent,Math.abs(curve(i/count)-center));
  const at=t=>terms.reduce((v,h)=>v+h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180),dc);
  const rms=Math.sqrt(terms.reduce((v,h)=>v+h.peak*h.peak/2,dc*dc));
- return {fc,dc,terms,curve,extent,at,rms,input,r,c,kind,byN:new Map(terms.map(t=>[t.n,t]))}
+ return {...net,rs,rl,dc,terms,curve,extent,at,rms,input,r,c,kind,byN:new Map(terms.map(t=>[t.n,t]))}
 }
 function resetRC(){
- rc=rcDefaults();$('rcShow').checked=false;rcCursor=null;rcResult=null;syncRCControls()
+ lastLoad=1e4;rc=rcDefaults();$('rcShow').checked=false;rcCursor=null;rcResult=null;syncRCControls()
 }
 function syncRCControls(keep=''){
  for(const [id,key,unit] of [['res','r','rUnit'],['cap','c','cUnit']]){
@@ -1899,10 +2129,7 @@ function syncRCControls(keep=''){
   slide.setAttribute('aria-valuetext',eng(v,key==='r'?'Ω':'F',6))
  }
  for(const b of $('rcType').children)b.setAttribute('aria-pressed',b.dataset.kind===rc.kind);
- const lp=rc.kind==='lp';
- $('lowWire').style.display=lp?'':'none';$('highWire').style.display=lp?'none':'';
- spinText('rTop',lp?'R':'C');spinText('rSide',lp?'C':'R');
- $('circuit').setAttribute('aria-label',lp?'Series resistor, output across capacitor':'Series capacitor, output across resistor');
+ syncLoading();
  request()
 }
 for(const [id,key,unit,lo,hi] of [['res','r','rUnit',1,1e8],['cap','c','cUnit',1e-12,.1]]){
@@ -1919,15 +2146,18 @@ for(const [id,key,unit,lo,hi] of [['res','r','rUnit',1,1e8],['cap','c','cUnit',1
  $(id+'Slide').oninput=e=>{rc[key]=+(10**+e.target.value).toPrecision(6);syncRCControls()}
 }
 $('rcType').onclick=e=>{if(e.target.dataset.kind){rc.kind=e.target.dataset.kind;syncRCControls()}};
-$('rcReset').onclick=()=>{rc=rcDefaults();rcCursor=null;syncRCControls()};
+$('rcReset').onclick=()=>{lastLoad=10000;rc=rcDefaults();rcCursor=null;syncRCControls()};
 $('rcShow').onchange=()=>request();
 $('rcPick').onchange=e=>selectLine(+e.target.value);
 $('rcMinus').onclick=()=>changeOrder(order-1);$('rcPlus').onclick=()=>changeOrder(order+1);
-$('match').onclick=()=>{if(s.f&&chosen){rc.r=clamp(1/(TAU*chosen*s.f*rc.c),1,1e8);syncRCControls()}};
+$('match').onclick=()=>{
+ const desired=matchR(chosen*s.f,rc);
+ if(Number.isFinite(desired)){rc.r=desired;syncRCControls()}
+};
 function syncFilter(){
  const on=checked('rcShow'),open=isOpen('rc');
  document.body.classList.toggle('rcOn',on);
- const change=!rcResult||rcResult.input!==series||rcResult.kind!==rc.kind||rcResult.r!==rc.r||rcResult.c!==rc.c;
+ const change=!rcResult||rcResult.input!==series||rcResult.kind!==rc.kind||rcResult.r!==rc.r||rcResult.c!==rc.c||rcResult.rs!==rc.rs||rcResult.rl!==rc.rl;
  if(change){
   rcResult=filteredSum(series,model.dc,s.f,model.ac?s.offset:model.dc,rc);
   rcTableDirty=true
@@ -1941,22 +2171,22 @@ function syncFilter(){
  }
  rcWasOn=on;
  if(!open)return;
- const n=s.f?chosen:0,f=n*s.f,fc=rcResult.fc,resp=rcResponse(f,fc,rc.kind);
+ const n=s.f?chosen:0,f=n*s.f,fc=rcResult.fc,resp=rcResponse(f,fc,rc.kind,rcResult.k);
  const pick=$('rcPick');
  if(pick.length!==model.lines.length)pick.replaceChildren(...model.lines.map(h=>new Option(label(h.n),h.n)));
  pick.value=n;
  const b=rcResult.byN.get(n),a=series.terms.find(h=>h.n===n);
- const desired=1/(TAU*f*rc.c);
- $('match').disabled=!f||desired<1||desired>1e8;
- spinText('matchNote',!f?'Select H1 or higher to match cutoff.':$('match').disabled?'Adjust C to bring R within 1 Ω–100 MΩ.':'Match cutoff sets R to '+eng(desired,'Ω',5)+' for H'+n+'.');
+ const desired=matchR(f,rc);
+ $('match').disabled=!Number.isFinite(desired);
+ spinText('matchNote',!f?'Select H1 or higher to match cutoff.':$('match').disabled?'No R from 1 Ω to 100 MΩ can match this cutoff. Adjust C or the loading.':'Match cutoff sets R to '+eng(desired,'Ω',5)+' for H'+n+'.');
  spinText('rcAt',hz(f)+' · '+db(resp.db)+' dB · '+degree(resp.angle));
  spinText('rcOrder','N = '+series.k);
  $('rcPlus').disabled=!model.ac||series.k>=s.N;$('rcMinus').disabled=!series.k;
- const meters=[['Cutoff frequency',hz(fc)],['Time constant',sec(rc.r*rc.c)],[label(n)+' input',!n?volt(model.dc):a?phasorText(a):'0 V'],[label(n)+' output',!n?volt(rcResult.dc):b?phasorText(b):'0 V'],['Total output RMS',volt(rcResult.rms)]];
+ const meters=[['Cutoff frequency',hz(fc)],['Time constant',sec(rcResult.tau)],[label(n)+' input',!n?volt(model.dc):a?phasorText(a):'0 V'],[label(n)+' output',!n?volt(rcResult.dc):b?phasorText(b):'0 V'],['Total output RMS',volt(rcResult.rms)]];
  if($('rcMeters').dataset.memo!==JSON.stringify(meters)){
   measure('rcMeters',meters);$('rcMeters').dataset.memo=JSON.stringify(meters)
  }
- spinText('rcEquation','fc = 1 / (2πRC) = '+hz(fc)+' · x = f / fc · H(f) = '+(rc.kind==='lp'?'1 / (1 + jx)':'jx / (1 + jx)'));
+ spinText('rcEquation','τ = Rth × C = '+sec(rcResult.tau)+' · fc = 1 / (2πτ) = '+hz(fc)+' · K = '+num(rcResult.k,6)+' · x = f / fc · H(f) = '+(rc.kind==='lp'?'K / (1 + jx)':'Kjx / (1 + jx)'));
  spinText('rcObservation',!n?'The DC output is '+volt(rcResult.dc)+'.':label(n)+' at '+hz(f)+' receives '+pct(resp.gain)+' of its input peak with a '+degree(resp.angle)+' shift.'+(!a?' This order is '+(n>series.k?'above N':muted.has(n)?'muted':'at zero amplitude')+'.':''));
  drawBode()
 }
@@ -1966,12 +2196,12 @@ function drawBode(){
  const d=Math.min(2.5,devicePixelRatio||1);
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
- const {fc,kind}=rcResult,lp=kind==='lp',n=s.f?chosen:0;
+ const {fc,kind,k,pass}=rcResult,lp=kind==='lp',n=s.f?chosen:0;
  const left=47,right=w-19,span=right-left,logC=Math.log10(fc);
  const logF=s.f?Math.log10(s.f):logC;
  const min=Math.floor(Math.min(logC-1.5,logF-.18)),max=Math.ceil(Math.max(logC+1.5,logF+Math.log10(s.N)+.18));
  const X=log=>left+span*(log-min)/(max-min);
- const floor=-Math.ceil(Math.max(40,(lp?max-logC:logC-min)*20+.01)/20)*20;
+ const floor=-Math.ceil(Math.max(40,(lp?max-logC:logC-min)*20-pass+.1)/20)*20;
  const dbY=v=>25+v/floor*98,degY=v=>162+((lp?0:90)-v)/90*90;
  const line=(...args)=>spinLine(g,...args),txt=(str,x,y,col='#b8cede',align='center')=>spinWrite(g,str,x,y,col,align,'11px monospace');
  const labelStep=Math.max(1,Math.ceil(66*(max-min)/span));
@@ -1990,6 +2220,7 @@ function drawBode(){
    line(left,y,right,y,'#2b3a4c');txt(v,left-6,y,undefined,'right')
   }
  }
+ if(pass<-.1)line(left,dbY(pass),right,dbY(pass),'#c6d9e6',1,[2,4]);
  const cx=X(logC);
  line(cx,20,cx,252,'#ffda50',1.4,[5,4]);
  txt('Gain (dB)',left,11,'#55defd','left');txt('Phase (°)',left,146,'#f3f7fc','left');
@@ -1998,29 +2229,29 @@ function drawBode(){
   g.beginPath();g.lineWidth=2.2;g.strokeStyle=col;
   for(let i=0;i<=span;i++){
    const z=min+i*(max-min)/span;
-   g.lineTo(left+i,Y(rcResponse(10**z,fc,kind)[key]))
+   g.lineTo(left+i,Y(rcResponse(10**z,fc,kind,k)[key]))
   }
   g.stroke();
-  spinDot(g,cx,Y(key==='db'?-3.01029995664:lp?-45:45),4,'#ffda50','#071320');
+  spinDot(g,cx,Y(key==='db'?pass-3.01029995664:lp?-45:45),4,'#ffda50','#071320');
   let last=-100;
   for(const t of series.terms){
    const x=X(Math.log10(t.n*s.f));if(x-last<6||t.n===n)continue;
-   spinDot(g,x,Y(rcResponse(t.n*s.f,fc,kind)[key]),2.3,'#06111b',col);
+   spinDot(g,x,Y(rcResponse(t.n*s.f,fc,kind,k)[key]),2.3,'#06111b',col);
    last=x
   }
   if(n){
-   const x=X(Math.log10(n*s.f)),y=Y(rcResponse(n*s.f,fc,kind)[key]);
+   const x=X(Math.log10(n*s.f)),y=Y(rcResponse(n*s.f,fc,kind,k)[key]);
    if(key==='db')line(x,23,x,252,'#ffab57',1,[2,4]);
    spinDot(g,x,y,6,'transparent','#ffab57')
   }
  }
  rcGeom={left,right,min,max};
  if(rcCursor!==null){
-  const log=min+rcCursor*(max-min),f=10**log,x=X(log),v=rcResponse(f,fc,kind);
+  const log=min+rcCursor*(max-min),f=10**log,x=X(log),v=rcResponse(f,fc,kind,k);
   line(x,22,x,252,'#fff',1.1,[3,3]);
   for(const y of [dbY(v.db),degY(v.angle)])spinDot(g,x,y,4,'#0a1521','#fff');
   spinText('bodeRead',hz(f)+' · '+db(v.db)+' dB · '+degree(v.angle)+' · '+pct(v.gain)+' of input')
- }else spinText('bodeRead','Yellow cutoff · −3.01 dB · '+(lp?'−45°':'+45°')+(n?'   |   Orange ring · H'+n:'   |   DC lies outside the log axis'))
+ }else spinText('bodeRead','Yellow cutoff · '+db(pass-3.01029995664)+' dB · '+(lp?'−45°':'+45°')+(n?'   |   Orange ring · H'+n:'   |   DC lies outside the log axis'))
 }
 function bodePosition(e){
  return clamp((e.clientX-$('bode').getBoundingClientRect().left-rcGeom.left)/(rcGeom.right-rcGeom.left),0,1)
@@ -2067,6 +2298,7 @@ function pwmResponse(lo,hi,d,f,r,c){
 let pwmState=null,pwmZoom=false,pwmCursor=null,pwmBounds=null,pwmLast='';
 const pwmReady=()=>s.f>=1e-9&&(s.wave===1||s.wave===2);
 function resetPWMView(){
+ resetTransient();
  pwmZoom=false;pwmCursor=null;pwmLast='';$('pPeriods').value='3';$('pTarget').value='1.25';$('pMath').open=false
 }
 function pwmDuty(d){
@@ -2112,22 +2344,22 @@ for(const [id,unit,min,max,apply] of [
  if(unit){$(unit).onchange=()=>edit(true);$(unit).onblur=()=>request()}
 }
 function pwmTarget(){
- const lo=s.offset-s.amp/2,hi=s.offset+s.amp/2,v=+value('pTarget');
- const ok=s.amp>0&&value('pTarget')!==''&&v>=lo&&v<=hi;
+ const {k}=network(rc,'lp'),lo=k*(s.offset-s.amp/2),hi=k*(s.offset+s.amp/2),v=+value('pTarget');
+ const ok=s.amp>0&&value('pTarget')!==''&&v>=lo-1e-14*Math.abs(lo)&&v<=hi+1e-14*Math.abs(hi);
  $('pApply').disabled=!ok;
- spinText('pTargetMsg',ok?'Required duty = '+num(100*(v-lo)/s.amp,6)+'%':!s.amp?'Choose two distinct input levels.':'Enter '+volt(lo)+' to '+volt(hi)+'.');
+ spinText('pTargetMsg',ok?'Required duty = '+num(100*clamp((v-lo)/(k*s.amp),0,1),6)+'%':!s.amp?'Choose two distinct input levels.':'Reachable DC range is '+eng(lo,'V',7)+' to '+eng(hi,'V',7)+'.');
  return ok
 }
 $('pTarget').oninput=pwmTarget;
 $('pTarget').onkeydown=e=>{if(e.key==='Enter')$('pApply').click()};
-$('pApply').onclick=()=>{if(pwmTarget())pwmDuty((+value('pTarget')-(s.offset-s.amp/2))/s.amp)};
+$('pApply').onclick=()=>{if(pwmTarget())pwmDuty((+value('pTarget')/network(rc,'lp').k-(s.offset-s.amp/2))/s.amp)};
 function syncPWM(){
  const ready=pwmReady();
- spinText('pwmNote',ready?num(s.d*100)+'% · '+volt(model.dc)+' mean':'Choose rectangular PWM');
+ spinText('pwmNote',ready?num(s.d*100)+'% · '+volt(model.dc*network(rc,'lp').k)+' out':'Choose rectangular PWM');
  if(!isOpen('pwm')){pwmLast='';return}
  $('pwmMain').hidden=!ready;$('pwmOff').hidden=ready;
  if(!ready){
-  pwmLast='';pwmState=null;
+  trStop();pwmLast='';pwmState=null;
   spinText('pwmReason',s.f<1e-9?'Select a switching frequency or start at 1 kHz.':'The generator is set to '+names[s.wave]+'. Switch to a rectangular pulse to measure ripple.');
   return
  }
@@ -2135,10 +2367,12 @@ function syncPWM(){
  if(document.activeElement!==$('pDuty'))$('pDuty').value=num(s.d*100,8);
  pwmFields('pFreq','pFreqUnit',s.f);pwmFields('pR','pRU',rc.r);pwmFields('pC','pCU',rc.c);
  pwmTarget();
- const key=[lo,hi,s.d,s.f,rc.r,rc.c,pwmZoom,rc.kind,$('pChart').clientWidth,$('pChart').clientHeight,devicePixelRatio].join('/');
+ const key=[lo,hi,s.d,s.f,rc.r,rc.c,rc.rs,rc.rl,pwmZoom,rc.kind,$('pChart').clientWidth,$('pChart').clientHeight,devicePixelRatio].join('/');
  if(pwmLast===key)return;
  pwmLast=key;
- const a=pwmState=pwmResponse(lo,hi,s.d,s.f,rc.r,rc.c);
+ const {rt,k}=network(rc,'lp');
+ const a=pwmState=pwmResponse(k*lo,k*hi,s.d,s.f,rt,rc.c);
+ a.vinLow=lo;a.vinHigh=hi;
  for(const [id,v,str] of [['pDutySlide',s.d*100,num(s.d*100)+'%'],['pFreqSlide',Math.log10(s.f),hz(s.f)]]){
   const el=$(id);el.value=v;el.style.setProperty('--pos',(el.value-el.min)/(el.max-el.min)*100+'%');el.setAttribute('aria-valuetext',str)
  }
@@ -2149,31 +2383,32 @@ function syncPWM(){
  $('pZoom').setAttribute('aria-pressed',pwmZoom);
  const vfmt=v=>eng(v,'V',6);
  measure('pMeters',[['Average output',vfmt(a.mean)],['Minimum',vfmt(a.min)],['Maximum',vfmt(a.max)],['Ripple (peak to peak)',eng(a.ripple,'V',5)]]);
- spinText('pMeanEq','Vavg = Vlow + D × (Vhigh − Vlow) = '+volt(lo)+' + '+num(s.d,7)+' × '+volt(s.amp)+' = '+vfmt(a.mean));
+ spinText('pMeanEq','Vavg = K × [Vlow + D × (Vhigh − Vlow)] = '+num(k,6)+' × ['+volt(lo)+' + '+num(s.d,7)+' × '+volt(s.amp)+'] = '+vfmt(a.mean));
  const next=s.f<=1e8?10:.1;
- const other=pwmResponse(lo,hi,s.d,s.f*next,rc.r,rc.c);
+ const other=pwmResponse(a.lo,a.hi,s.d,s.f*next,rt,rc.c);
  spinText('pInsight',(!a.ripple?'The input is constant. The capacitor holds '+vfmt(a.mean)+' with no ripple.':
   'At '+hz(s.f*next)+', ripple would be '+eng(other.ripple,'V',5)+' while the average stays at '+vfmt(a.mean)+'.')+
-  ' R and C are shared with the RC lab. '+(rc.kind==='hp'?'This view always measures across the capacitor, even in high-pass mode.':'This view uses the ideal pulse before Fourier edits.'));
- $('pSteps').innerHTML='<b>1. Find the timing and time constant.</b><code>T = 1/f = '+sec(a.T)+' · tON = D × T = '+sec(a.on)+' · tOFF = (1 − D) × T = '+sec(a.off)+'<br>τ = R × C = '+sec(a.tau)+'</code>'+
+  ' R, C, Rs and RL are shared with the RC lab. '+(rc.kind==='hp'?'PWM uses its own low-pass topology even when the RC lab is set to high-pass.':'This view uses the ideal pulse before Fourier edits.'));
+ $('pSteps').innerHTML='<b>1. Find the timing and time constant.</b><code>T = 1/f = '+sec(a.T)+' · tON = D × T = '+sec(a.on)+' · tOFF = (1 − D) × T = '+sec(a.off)+'<br>Rth = (Rs + R) ∥ RL = '+eng(rt,'Ω',6)+' · τ = Rth × C = '+sec(a.tau)+'</code>'+
  '<b>2. Find the fraction of each voltage difference remaining.</b><code>a = exp(−tON/τ) ≈ '+num(Math.exp(-a.on/a.tau),9)+' · b = exp(−tOFF/τ) ≈ '+num(Math.exp(-a.off/a.tau),9)+'</code>'+
- '<b>3. Match the start and end of a cycle in steady state.</b><code>Vmax = Vlow + (Vhigh − Vlow) × (1 − a)/(1 − ab) ≈ '+vfmt(a.max)+'<br>Vmin = Vlow + b × (Vmax − Vlow) ≈ '+vfmt(a.min)+'</code>'+
+ '<b>3. Match the start and end of a cycle in steady state.</b><code>L = K × Vlow = '+vfmt(a.lo)+' · H = K × Vhigh = '+vfmt(a.hi)+'<br>Vmax = L + (H − L) × (1 − a)/(1 − ab) ≈ '+vfmt(a.max)+'<br>Vmin = L + b × (Vmax − L) ≈ '+vfmt(a.min)+'</code>'+
  '<b>4. Subtract the two levels before rounding.</b><code>Vripple, pp = Vmax − Vmin ≈ '+eng(a.ripple,'V',7)+'</code>'+
- 'The ideal unloaded RC low-pass has unity DC gain. A larger RC smooths the output but takes longer to settle. The difference from a new periodic steady state falls to 1% in about 4.605τ ('+sec(Math.log(100)*a.tau)+').';
- drawPWM()
+ 'The divider sets the DC gain K. A larger time constant smooths the output but takes longer to settle. The difference from a new periodic steady state falls to 1% in about 4.605τ ('+sec(Math.log(100)*a.tau)+').';
+ if(trMode==='steady')drawPWM()
 }
 function drawPWM(){
+ if(trMode!=='steady')return;
  const c=$('pChart'),w=c.clientWidth,h=c.clientHeight,a=pwmState;
  if(!a||!w||!h)return;
  const dpr=Math.min(3,devicePixelRatio||1),g=fitSpinCanvas(c,w,h,dpr);
  const cycles=+value('pPeriods'),L=w<430?68:83,R=w-18,W=R-L;
  const top=28,base=Math.floor(h*.32),upper=base+43,lower=h-33;
  const x=t=>L+t*W/cycles;
- const uHi=a.hi,uLo=a.lo,scale=a.span||1;
+ const uHi=a.vinHigh,uLo=a.vinLow,scale=uHi-uLo||1;
  const yi=v=>(top+base)/2-(v-(uLo+uHi)/2)*(base-top)*.86/scale;
  const zoom=pwmZoom&&!!a.ripple;
- const extent=zoom?Math.max(a.below,a.ripple-a.below):scale/2;
- const mid=zoom?0:(uLo+uHi)/2;
+ const extent=zoom?Math.max(a.below,a.ripple-a.below):(Math.max(uHi,a.hi)-Math.min(uLo,a.lo)||1)/2;
+ const mid=zoom?0:(Math.min(uLo,a.lo)+Math.max(uHi,a.hi))/2;
  const yo=v=>(upper+lower)/2-(v-mid)*(lower-upper)*.425/extent;
  const out=u=>zoom?a.deviation(u):a.at(u);
  const mean=zoom?0:a.mean;
@@ -2204,7 +2439,7 @@ function drawPWM(){
   }
  }
  g.strokeStyle='#ffda50';g.lineJoin='round';g.lineWidth=2;g.beginPath();
- if(!a.ripple){g.moveTo(L,yi(a.mean));g.lineTo(R,yi(a.mean))}
+ if(!a.ripple){const y=yi(a.d===1?uHi:uLo);g.moveTo(L,y);g.lineTo(R,y)}
  else for(let k=0;k<cycles;k++){
   g.lineTo(x(k),yi(uHi));g.lineTo(x(k+a.d),yi(uHi));
   g.lineTo(x(k+a.d),yi(uLo));g.lineTo(x(k+1),yi(uLo))
@@ -2251,9 +2486,273 @@ pwmCanvas.onkeydown=e=>{
 };
 new ResizeObserver(()=>{pwmLast='';request()}).observe(pwmCanvas);
 
+// For t >= 0 the difference between the actual voltage and the final periodic
+// solution obeys the homogeneous first-order equation, including across edges.
+function transientResponse(a,mode,oldDuty,initial,tol){
+ const prior=mode==='step'?pwmResponse(a.lo,a.hi,oldDuty,a.f,a.r,a.c):null;
+ const v0=prior?prior.min:initial;
+ const diff=oldDuty-a.d;
+ const e0=prior?Math.sign(diff)*a.span*Math.exp(-(1-Math.max(oldDuty,a.d))*a.z)*
+   (-Math.expm1(-Math.abs(diff)*a.z))/(-Math.expm1(-a.z)):initial-a.min;
+ const settle=e0===0?0:-a.tau*Math.log(tol);
+ const residual=t=>e0*Math.exp(-Math.max(0,t)/a.tau);
+ function at(t){
+  if(t===0)return v0;
+  if(t<0)return prior?prior.at(fract(t/a.T)):v0;
+  return a.at(fract(t/a.T))+residual(t)
+ }
+ return {a,prior,v0,e0,settle,residual,at}
+}
+let trMode='steady',trShowError=false,trKey='',trView=null,trClock=0,trRaf=0,trPlaying=false;
+const trCanvas=$('trCanvas'),trBG=document.createElement('canvas');
+function trStop(){
+ if(trPlaying)cancelAnimationFrame(trRaf);
+ trPlaying=false;trClock=0;spinText('trRun','Run')
+}
+function setPWMMode(mode,store=true){
+ trStop();trMode=['step','startup'].includes(mode)?mode:'steady';
+ for(const b of $('pModes').children)b.setAttribute('aria-pressed',b.dataset.mode===trMode);
+ const steady=trMode==='steady';
+ for(const id of ['pGraph','pMeters','pLesson','pMath'])$(id).hidden=!steady;
+ for(const id of ['trGraph','trResults'])$(id).hidden=steady;
+ $('trBefore').hidden=trMode!=='step';$('trCharge').hidden=trMode!=='startup';
+ spinText('pDutyLabel',trMode==='step'?'Final duty':'Duty cycle');
+ trKey='';pwmLast='';trView=null;
+ if(store)saveLayout();
+ request()
+}
+function resetTransient(){
+ trStop();trShowError=false;trKey='';trView=null;
+ $('trOld').value=25;$('trV').value=0;$('trTol').value='.01';$('trRange').value='auto';$('trCompare').value='0';$('trMath').open=false
+}
+$('pModes').onclick=e=>{if(e.target.dataset.mode)setPWMMode(e.target.dataset.mode)};
+$('trDemo').onclick=()=>{
+ resetTransient();setPWMMode('step');$('pTarget').value='3.75';
+ $('trCompare').value='2';rc.r=1e4;rc.c=1e-8;setLoad(0,Infinity);
+ s.wave=2;s.d=.75;s.phase=0;s.amp=5;s.offset=2.5;time.y=null;
+ setFreq(1e5)
+};
+for(const id of ['trOld','trV']){
+ const el=$(id);
+ el.oninput=()=>{if(el.value&&el.validity.valid)request()};
+ el.onblur=()=>{el.value=el.value?clamp(+el.value,+el.min,+el.max):id==='trOld'?25:0;request()};
+ el.onkeydown=e=>{if(e.key==='Enter')el.blur()}
+}
+for(const id of ['trCompare','trRange','trTol'])$(id).onchange=()=>request();
+$('trError').onclick=()=>{trShowError=!trShowError;request()};
+function syncTransient(){
+ if(!isOpen('pwm')||!pwmReady()||trMode==='steady'||!pwmState){
+  trStop();trKey='';return
+ }
+ const a=pwmState,old=clamp(+value('trOld')/100,0,1),v0=clamp(+value('trV'),-1500,1500);
+ const tol=+value('trTol'),factor=+value('trCompare'),range=value('trRange');
+ const w=trCanvas.clientWidth,h=trCanvas.clientHeight;
+ if(!w||!h)return;
+ const key=[trMode,old,v0,tol,factor,range,a.d,a.lo,a.hi,a.f,a.r,a.c,trShowError,w,h,devicePixelRatio].join('/');
+ if(key===trKey)return;
+ trKey=key;trStop();
+ const main=transientResponse(a,trMode,old,v0,tol);
+ const alt=factor?transientResponse(pwmResponse(a.lo,a.hi,a.d,a.f,a.r,a.c*factor),trMode,old,v0,tol):null;
+ const maxTau=Math.max(a.tau,alt?.a.tau||0);
+ const end=range==='auto'?Math.max(6*maxTau,Math.min(2*a.T,14*maxTau),-Math.log(tol)*maxTau*1.15):
+  range==='tau'?8*a.tau:range==='cycle'?3*a.T:10*a.T;
+ const start=main.prior?-end/4:0;
+ const cursor=trView?clamp(trView.cursor,start,end):0;
+ trView={main,alt,tol,w,h,start,end,cursor};
+ $('trError').setAttribute('aria-pressed',trShowError);
+ $('trAltKey').hidden=!alt;
+ spinText('trBaseLabel',trShowError?'Error':'Vout · '+eng(a.c,'F'));
+ spinText('trAltLabel',alt?(trShowError?factor+'× C':eng(alt.a.c,'F')):'');
+ spinText('trRefLabel',trShowError?pct(tol)+' tolerance':'Final mean');
+ spinText('trSettle',main.settle>end?'Fit settling':'Settling point');
+ measure('trMeters',[['Initial voltage',volt(main.v0)],['Final mean',volt(a.mean)],['Settling to '+pct(tol),sec(main.settle)],['Final ripple (pp)',volt(a.ripple)]]);
+ const change=main.prior?num(old*100,5)+'% → '+num(a.d*100,5)+'% duty':'Startup at '+volt(main.v0)+' · '+num(a.d*100,5)+'% duty';
+ spinText('trSummary',change+' · τ = '+sec(a.tau)+' · '+(main.e0===0?'Already on the final waveform at t = 0.':'Settling time = '+num(-Math.log(tol),5)+'τ = '+sec(main.settle)));
+ spinText('trCompareText',alt?'With '+eng(alt.a.c,'F')+' ('+factor+'× C), settling takes '+sec(alt.settle)+' and ripple is '+volt(alt.a.ripple)+' peak to peak.':'Use Compare to see how a different capacitor changes ripple and settling time.');
+ const note=main.e0===0?'The initial error is zero at the switching boundary. The output can still vary within each cycle.':
+  'The '+pct(tol)+' threshold is '+volt(Math.abs(main.e0)*tol)+' for the main trace. Compare the output with the final repeating waveform at the same point in each cycle. PWM ripple can remain after settling.';
+ spinText('trNote',note);
+ $('trSteps').innerHTML='<b>1. Start at the cycle boundary.</b><code>V(0) = '+volt(main.v0)+' · Vss(0) = '+volt(a.min)+' · e₀ = V(0) − Vss(0) ≈ '+volt(main.e0)+'</code>'+
+  (main.prior?'The old PWM has reached steady state. Its trough is the starting voltage. The capacitor voltage stays continuous at the duty change.':'The initial capacitor voltage is set by the Startup control.')+
+  '<br><br><b>2. Add the decaying error to the final periodic voltage.</b><code>Rth = (Rs + R) ∥ RL = '+eng(a.r,'Ω',5)+'<br>τ = Rth × C = '+sec(a.tau)+'<br>V(t) = Vss(t) + e₀ exp(−t/τ)</code>'+
+  'Vss(t) is the final steady-state voltage at the same point in the PWM cycle. See Steady state for the charge and discharge calculation.'+
+  '<br><br><b>3. Solve for the selected error tolerance.</b><code>'+(main.e0===0?'e₀ = 0, so settling time is zero.':'|e(t)| / |e₀| = exp(−t/τ) ≤ '+num(tol)+'<br>tₛ = −τ ln('+num(tol)+') ≈ '+sec(main.settle))+'</code>'+
+  'This low-pass model uses the shared levels, frequency, R, C, Rs and RL. The divider scales both input levels by the DC gain K. The event starts a new PWM cycle, independently of generator phase, Fourier edits and the RC lab output mode.';
+ buildTransient();paintTransient()
+}
+function buildTransient(){
+ const v=trView,{w,h,start,end,main,alt,tol}=v,a=main.a;
+ const dpr=Math.min(2.5,devicePixelRatio||1);
+ const g=fitSpinCanvas(trBG,w,h,dpr);
+ v.ctx=fitSpinCanvas(trCanvas,w,h,dpr);
+ const L=w<460?59:74,R=w-16,W=R-L,top=66,B=h-32,H=B-top;
+ const X=t=>L+W*(t-start)/(end-start);
+ const lo=trShowError?0:Math.min(a.lo,main.v0),hi=trShowError?100:Math.max(a.hi,main.v0);
+ const span=hi-lo||1;
+ const Y=y=>top+H/2-((y-(lo+hi)/2)/span)*H*.88;
+ const dense=(end-start)/a.T>W/4;
+ Object.assign(v,{L,R,W,X,Y,top,B,dense});
+ const line=(...args)=>spinLine(g,...args);
+ const text=(str,x,y,col='#b4c9dd',align='center')=>spinWrite(g,str,x,y,col,align,'11px monospace');
+ g.fillStyle='#060e17';g.fillRect(0,0,w,h);
+ const zero=X(0);
+ if(start<0){
+  g.fillStyle='#162334';g.fillRect(L,5,zero-L,B-5);
+  text(w<490?'Old':num(main.prior.d*100,4)+'%',(L+zero)/2,14)
+ }
+ text((main.prior?'Step':'Start')+' · '+num(a.d*100,4)+'% duty',zero+5,14,'#ffda50','left');
+ if(w>455)text(dense?'Duty level · dense PWM':hz(a.f)+' PWM',R,14,'#ffda50','right');
+ const tickN=W<445?2:4;
+ for(let i=0;i<=tickN;i++){
+  const t=i*end/tickN,x=X(t);
+  line(x,26,x,B,'#273849');text(sec(t),x,B+16,undefined,i===tickN?'right':'center')
+ }
+ for(let i=0;i<=4;i++){
+  const val=lo===hi?lo:lo+(hi-lo)*i/4,y=Y(val);
+  if(i&&hi===lo)break;
+  line(L,y,R,y,'#28394b');text(trShowError?num(val)+'%':eng(Math.abs(val)<span*1e-13?0:val,'V',3),L-6,y,undefined,'right')
+ }
+ text(dense?'Duty':'PWM',L-6,39,'#ffda50','right');
+ function inputTrace(b,begin,finish){
+  const x0=X(begin),x1=X(finish);
+  if(dense||b.d===0||b.d===1){
+   const y=52-26*b.d;
+   g.fillStyle='#ffda5022';g.fillRect(x0,y,x1-x0,52-y);line(x0,y,x1,y,'#ffda50',2);
+   return
+  }
+  g.save();g.beginPath();g.rect(x0,23,x1-x0,34);g.clip();
+  g.beginPath();g.lineWidth=1.8;g.strokeStyle='#ffda50';
+  for(let j=Math.floor(begin/a.T);j<Math.ceil(finish/a.T);j++){
+   const left=Math.max(begin,j*a.T),right=Math.min(finish,(j+1)*a.T),edge=(j+b.d)*a.T;
+   if(left<=edge){g.lineTo(X(left),26);g.lineTo(X(Math.min(right,edge)),26)}
+   if(edge<=right){g.lineTo(X(Math.max(left,edge)),52);g.lineTo(X(right),52)}
+  }
+  g.stroke();g.restore()
+ }
+ if(main.prior)inputTrace(main.prior,start,0);
+ inputTrace(a,0,end);
+ line(zero,21,zero,B,'#9cb6ce',1.2,[3,4]);
+ line(zero,Y(trShowError?100*tol:a.mean),R,Y(trShowError?100*tol:a.mean),'#edf4ff',1.4,[2,4]);
+ const mark=(b,col)=>{
+  if(b.settle>0&&b.settle<=end){
+   const p=X(b.settle);
+   line(p,top,p,B,col,1.4,[5,4]);
+   g.fillStyle=col;g.beginPath();g.moveTo(p-5,top-5);g.lineTo(p+5,top-5);g.lineTo(p,top+2);g.fill()
+  }
+ };
+ const trace=(b,col,dashed)=>{
+  g.save();g.beginPath();g.rect(L-1,top-1,W+2,H+2);g.clip();
+  g.strokeStyle=col;g.lineWidth=dashed?2:2.3;g.lineJoin='round';g.setLineDash(dashed?[7,4]:[]);
+  g.beginPath();
+  if(trShowError){
+   const lim=Math.min(end,32*b.a.tau);
+   for(let j=0;j<=280;j++){
+    const t=lim*(j/280)**2;g.lineTo(X(t),Y(b.e0===0?0:100*Math.exp(-t/b.a.tau)))
+   }
+   g.lineTo(R,Y(b.e0===0?0:100*Math.exp(-end/b.a.tau)))
+  }else if(dense){
+   // When individual cycles are narrower than four pixels, bound them by the
+   // periodic minimum and maximum shifted by the homogeneous error.
+   for(const before of [true,false]){
+    if(before&&!b.prior)continue;
+    const k=before?b.prior:b.a,t0=before?start:0,t1=before?0:end;
+    const yAt=(t,val)=>Y(val+(before?0:b.residual(t)));
+    g.beginPath();
+    for(let j=0;j<=W;j++){const t=t0+(t1-t0)*j/W;g.lineTo(X(t),yAt(t,k.max))}
+    for(let j=Math.floor(W);j>=0;j--){const t=t0+(t1-t0)*j/W;g.lineTo(X(t),yAt(t,k.min))}
+    g.closePath();g.fillStyle=col+'35';g.fill();
+    g.beginPath();
+    for(let j=0;j<=W;j++){const t=t0+(t1-t0)*j/W;g.lineTo(X(t),yAt(t,k.mean))}
+    g.stroke()
+   }
+   g.beginPath()
+  }else{
+   // Split at every switching edge and sample both rapid and very slow changes.
+   const segment=(left,right)=>{
+    if(right<=left)return;
+    const dt=Math.min(right-left,36*b.a.tau);
+    const count=clamp(Math.ceil((X(right)-X(left))/2),10,160);
+    for(let j=0;j<=count;j++){
+     const t=left+dt*(j/count)**2;g.lineTo(X(t),Y(b.at(t)))
+    }
+    g.lineTo(X(right),Y(b.at(right)))
+   };
+   for(let j=Math.floor(start/a.T);j<Math.ceil(end/a.T);j++){
+    const left=Math.max(start,j*a.T),right=Math.min(end,(j+1)*a.T);
+    const edge=clamp((j+(j<0?b.prior:b.a).d)*a.T,left,right);
+    segment(left,edge);segment(edge,right)
+   }
+  }
+  g.stroke();g.restore();mark(b,col)
+ };
+ trace(main,'#55defd',false);
+ if(alt)trace(alt,'#ffab57',true);
+ if(dense&&!trShowError)text('Ripple envelope',R-5,top+9,'#c3daef','right')
+}
+function trDisplay(b,t){
+ if(trShowError)return b.e0===0?0:100*Math.exp(-Math.max(0,t)/b.a.tau);
+ return b.at(t)
+}
+function paintTransient(){
+ const v=trView;if(!v)return;
+ const {ctx:g,w,h,main,alt,X,Y,top,B,cursor:t,start,end}=v;
+ g.drawImage(trBG,0,0,w,h);
+ const x=X(t);
+ spinLine(g,x,24,x,B,'#f5f7fc',1.25,[3,4]);
+ if(!trShowError||t>=0){
+  if(alt)spinDot(g,x,Y(trDisplay(alt,t)),5.5,'#06111b','#ffab57');
+  spinDot(g,x,Y(trDisplay(main,t)),3.6,'#55defd','#06111b')
+ }
+ const residual=t<0?'Before step':main.e0===0?'Already settled':num(trShowError?trDisplay(main,t):100*Math.exp(-t/main.a.tau),4)+'% error remaining';
+ spinText('trRead','t = '+sec(t)+' · Vout '+eng(main.at(t),'V',5)+(alt?' · Compare '+eng(alt.at(t),'V',5):'')+' · '+residual);
+ const frac=(t-start)/(end-start);
+ $('trSeek').value=frac*10000;$('trSeek').style.setProperty('--pos',100*frac+'%');
+ $('trSeek').setAttribute('aria-valuetext',sec(t))
+}
+function trSeekTime(t){
+ trStop();if(!trView)return;
+ trView.cursor=clamp(t,trView.start,trView.end);paintTransient()
+}
+function trTick(now){
+ if(!trPlaying||!trView)return;
+ if(trClock)trView.cursor=Math.min(trView.end,trView.cursor+(now-trClock)*(trView.end-trView.start)/8000);
+ trClock=now;paintTransient();
+ if(trView.cursor>=trView.end)trStop();else trRaf=requestAnimationFrame(trTick)
+}
+$('trRun').onclick=()=>{
+ if(trPlaying||!trView){trStop();return}
+ if(trView.cursor>=trView.end)trView.cursor=trView.start;
+ trPlaying=true;spinText('trRun','Pause');trRaf=requestAnimationFrame(trTick)
+};
+$('trZero').onclick=()=>trSeekTime(0);
+$('trSeek').oninput=e=>{if(trView)trSeekTime(trView.start+(trView.end-trView.start)*e.target.value/10000)};
+$('trSettle').onclick=()=>{
+ if(!trView)return;
+ if(trView.main.settle>trView.end){$('trRange').value='auto';syncTransient()}
+ trSeekTime(trView.main.settle)
+};
+function trScrub(e){
+ if(!trView)return;
+ const {L,W,start,end}=trView;
+ trSeekTime(start+(end-start)*(e.clientX-trCanvas.getBoundingClientRect().left-L)/W)
+}
+trCanvas.onpointerdown=e=>{if(e.button===0){trCanvas.setPointerCapture(e.pointerId);trScrub(e)}};
+trCanvas.onpointermove=e=>{if(trCanvas.hasPointerCapture(e.pointerId))trScrub(e)};
+trCanvas.onkeydown=e=>{
+ if(!trView)return;
+ if(e.key===' '){if(!e.repeat)$('trRun').click()}
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft')trSeekTime(trView.cursor+(e.key==='ArrowRight'?1:-1)*trView.end/200);
+ else if(e.key==='Home')trSeekTime(0);
+ else if(e.key==='End')trSeekTime(trView.end);
+ else return;
+ e.preventDefault()
+};
+new ResizeObserver(()=>request()).observe(trCanvas);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)trStop()});
+
 function render(){
  frame=0;if(dirty){update();dirty=false}
- syncFilter();syncPWM();
+ syncFilter();syncPWM();syncTransient();loadReadings();
  if(isOpen('scope'))drawTime();
  if(isOpen('spectrum'))drawSpectrum();
  if(isOpen('rotor'))syncRotor();
