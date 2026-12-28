@@ -491,6 +491,11 @@ body:not(.rcOn) .rcCell{display:none}
 #pDiagram{width:clamp(230px,20vw,310px);max-width:100%}
 @media(max-width:990px){.loadBox{margin:0 11px 10px}.loadBody{gap:8px 14px}.loadEdit{flex-basis:100%}}
 @media(max-width:680px){.loadBox>summary{display:grid;grid-template-columns:1fr auto;gap:4px}.loadBox>summary span{grid-row:2;grid-column:1/-1}.loadBox>summary:after{grid-row:1;grid-column:2}.loadEdit>div.flex{justify-content:space-between;width:100%}.loadEdit>label{padding:4px 0;cursor:pointer}.loadBody{padding:10px}.loadEdit{gap:7px}.loadEdit .field input{width:72px}.loadEdit .field select{width:52px}#pDiagram{margin:auto}.loadMath{font-size:11px}}
+#scopeMeters{display:flex;align-items:center;flex-wrap:wrap;container-type:inline-size}
+#tm{flex:1 1 325px;min-width:0}
+#scopeMeters label{color:var(--muted);font-size:12px;display:grid;gap:3px;text-align:center;border-left:1px solid var(--line);padding:0 9px}
+#scopeView{color:var(--ink);padding:4px}
+@container (max-width:465px){#scopeMeters label{width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;border:0;margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -606,7 +611,12 @@ body:not(.rcOn) .rcCell{display:none}
 <div class="config"><select id="cycles" aria-label="Displayed cycles"><option value="1">1 cycle</option><option value="2">2 cycles</option><option value="3" selected>3 cycles</option><option value="5">5 cycles</option><option value="10">10 cycles</option><option value="manual" disabled>Manual</option></select>
 <select id="volts" aria-label="Vertical scale"><option value="0">Auto V/div</option></select><span id="divisions" class="push"></span></div>
 <div class="plot"><canvas tabindex="0" id="time" aria-label="Voltage versus time"></canvas><div class="reading" id="tread"></div></div>
-<div class="measure" id="tm"></div>
+<div id="scopeMeters"><div class="measure" id="tm"></div>
+<label for="scopeView">Display<select id="scopeView">
+<option value="generator">Generator only</option>
+<option value="fourier">Fourier only</option>
+<option value="both" selected>Both</option>
+</select></label></div>
 </section>
 <section id="spectrum" class="instrument">
 <div class="head"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 20V9M9 20V3M15 20V12M21 20V6" stroke-width="3"/></svg><h2>Spectrum analyzer</h2><div class="tools" id="specTools"></div></div>
@@ -1002,7 +1012,7 @@ $('lock').onchange=()=>{spec.scale=null;request()};
 $('help').onclick=()=>$('guide').showModal();
 $('source').onclick=()=>{$('code').querySelector('textarea').value=original;$('code').showModal()};
 $('reset').onclick=()=>{
- resetPWMView();resetRC();resetRotor();edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
+ resetPWMView();resetRC();resetRotor();edits.clear();muted.clear();bankStart=1;pauseSum();$('explain').open=false;order=5;scopeView.value='both';$('showSum').checked=true;chosen=1;$('overlay').checked=false;s=defaults();$('axis').value='n';$('xl').hidden=true;$('mode').value='peak';$('dc').checked=true;
  resetView(time);resetView(spec);sync()
 };
 function measure(id,pairs){$(id).innerHTML=pairs.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')}
@@ -1158,7 +1168,7 @@ function adjust(key,val,from=''){
  if(Object.keys(cfg).length)edits.set(chosen,cfg);
  else edits.delete(chosen);
  muted.delete(chosen);order=Math.max(order,chosen);
- $('showSum').checked=true;
+ if(scopeView.value!=='generator')$('showSum').checked=true;
  typing=from;quickEdit=true;
  if(!dirty)refreshSum();
  quickEdit=false;typing='';request()
@@ -1193,7 +1203,7 @@ $('phaseSteps').onclick=e=>{
 function clearEdits(all){
  pauseSum();
  if(all)edits.clear();else edits.delete(chosen);
- $('showSum').checked=true;
+ if(scopeView.value!=='generator')$('showSum').checked=true;
  if(!dirty)refreshSum();request()
 }
 $('undoOne').onclick=()=>clearEdits(false);
@@ -1298,7 +1308,7 @@ function pauseSum(){
 function changeOrder(k,manual=true){
  if(manual)pauseSum();
  order=clamp(Math.round(k),0,s.N);
- $('showSum').checked=true;
+ if(scopeView.value!=='generator')$('showSum').checked=true;
  if(!dirty)refreshSum();
  request()
 }
@@ -1316,7 +1326,15 @@ $('order').oninput=()=>pauseSum();
 $('order').onchange=e=>changeOrder(e.target.value===''?order:+e.target.value);
 $('order').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('order').onblur=e=>{e.target.value=series.k};
-$('showSum').onchange=()=>{pauseSum();request()};
+const scopeView=$('scopeView');
+scopeView.onchange=()=>{
+ $('showSum').checked=scopeView.value!=='generator';
+ request()
+};
+$('showSum').onchange=()=>{
+ scopeView.value=checked('showSum')?'both':'generator';
+ pauseSum();request()
+};
 $('count').addEventListener('change',pauseSum);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseSum()});
 buttons('stops',[['DC only',0],['H1',1],['H3',3],['H5',5],['H10',10],['All',-1]],v=>changeOrder(v<0?s.N:v));
@@ -1516,11 +1534,11 @@ function drawTime(){
   if(i%(w>800?1:w>430?2:5)===0)xtick(px,sec(Math.abs(x)<1e-10?0:x*seconds),false);
   for(let j=1;j<5;j++){let u=px+w*j/50;line(u,(U+B)/2-2,u,(B+U)/2+2,'#415166')}
  }
- const yellow='#ffda50';
+ const yellow='#ffda50',source=scopeView.value!=='fourier',wv=s.wave;
+ if(source){
  clip();
  g.strokeStyle=yellow;g.lineWidth=checked('showSum')?3.4:2.25;g.lineJoin='round';g.beginPath();
  // Include both sides of discontinuities, even for pulses narrower than one pixel.
- const wv=s.wave;
  if(!ac){g.moveTo(L,Y(dc));g.lineTo(R,Y(dc))}
  else if(pulse(wv)||slope(wv)){
   const knots=pulse(wv)?[[-e/2,0],[e/2,1],[s.d-e/2,1],[s.d+e/2,0]]:[[0,0],[s.sym,1],[1,0]];
@@ -1528,6 +1546,7 @@ function drawTime(){
    for(const [x,y] of knots)g.lineTo(X(k-shift+x),Y(y?hi:lo))
  }else for(let j=0;j<=2*w;j++)g.lineTo(L+j/2,Y(sample(left+j*span/(2*w))));
  g.shadowColor='#ffd00038';g.shadowBlur=5;g.stroke();g.restore();
+ }
  const visible=checked('showSum');
  if(visible){
   clip();g.lineWidth=1.9;g.lineJoin='round';g.strokeStyle='#55defd';g.beginPath();
@@ -1546,7 +1565,8 @@ function drawTime(){
  const h=model.lines[chosen]||model.lines[0];
  const component=t=>dc+(h.n?h.peak*Math.cos(TAU*h.n*t+h.angle*PI/180):0);
  const trace=h.n?'DC + '+label(h.n):'DC';
- if(visible)read+=' · Sum '+series.name;
+ if(!source)read='Fourier · '+series.name+(s.f?' · '+hz(s.f):'');
+ else if(visible)read+=' · Sum '+series.name;
  if(filtered)read+=' · White dashed '+rcName();
  if(checked('overlay')){
   clip();g.strokeStyle=filtered?'#ffab57':'#ffffff';g.lineWidth=2;g.setLineDash(filtered?[2,4]:[6,4]);g.beginPath();
@@ -1555,11 +1575,12 @@ function drawTime(){
   g.stroke();g.restore();read+=(filtered?' · Dotted ':' · Dashed ')+trace
  }
  if(time.cursor!=null){
-  const t=left+time.cursor*span,y=sample(t);cursor(X(t),Y(y),yellow);read='t = '+sec(t*seconds)+'   ·   V = '+volt(y)+(checked('overlay')?' · '+trace+' = '+volt(component(t)):'');
+  const t=left+time.cursor*span,y=sample(t);cursor(X(t),source?Y(y):NaN,yellow);read='t = '+sec(t*seconds)+(source?'   ·   V = '+volt(y):'')+(checked('overlay')?' · '+trace+' = '+volt(component(t)):'');
   if(filtered)read+=' · RC '+volt(rcResult.at(t));
   if(visible){
    const sum=series.at(t),err=y-sum;
-   read+=' · Sum '+volt(sum)+' · Error '+volt(Math.abs(err)<s.amp*1e-12?0:err);
+   read+=' · Sum '+volt(sum);
+   if(source)read+=' · Error '+volt(Math.abs(err)<s.amp*1e-12?0:err);
    if(Y(sum)>=U&&Y(sum)<=B){g.beginPath();g.arc(X(t),Y(sum),4,0,TAU);g.strokeStyle='#55defd';g.lineWidth=2;g.stroke()}
   }
  }
