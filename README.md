@@ -4,6 +4,8 @@
 ![Runs offline](https://img.shields.io/badge/runs-offline-FFDD52)
 ![HTML, CSS and JavaScript](https://img.shields.io/badge/HTML-CSS%20%2B%20JavaScript-172D49)
 
+**A Simulation to explore questions like "What happens to the spectrum when you shorten a pulse?"** Start with a 1 kHz square wave and change the duty cycle from 50% to 25%. The second harmonic appears, the fourth stays missing, and the average voltage drops by half. Watch all three changes on the same screen.
+
 **[Launch the simulator](https://realityexpander.github.io/ECE-102-Waveform-Harmonic-Spectrum-Lab/)** 
 
 · [Download the offline HTML](https://github.com/realityexpander/ECE-102-Waveform-Harmonic-Spectrum-Lab/raw/refs/heads/main/index.html) 
@@ -11,8 +13,6 @@
 · [Student Lab Guide (40-page PDF)](./ECE-102-Duty-Cycle-Fourier-Analysis-Student-Guide.pdf) 
 
 · [10 experiments](#student-experiments)
-
-**A Simulation to explore questions like "What happens to the spectrum when you shorten a pulse?"** Start with a 1 kHz square wave and change the duty cycle from 50% to 25%. The second harmonic appears, the fourth stays missing, and the average voltage drops by half. Watch all three changes on the same screen.
 
 ![The V10 generator drives a 1 kHz square wave. The scope compares it with a Fourier sum through H9, and the spectrum shows the odd harmonics.](./screenshots/01-simulator-overview.png)
 
