@@ -12,7 +12,7 @@
 
 · [10 experiments](#student-experiments)
 
-**What happens to the spectrum when you shorten a pulse?** Start with a 1 kHz square wave and change the duty cycle from 50% to 25%. The second harmonic appears, the fourth stays missing, and the average voltage drops by half. Watch all three changes on the same screen.
+**A Simulation to explore questions like "What happens to the spectrum when you shorten a pulse?"** Start with a 1 kHz square wave and change the duty cycle from 50% to 25%. The second harmonic appears, the fourth stays missing, and the average voltage drops by half. Watch all three changes on the same screen.
 
 ![The V10 generator drives a 1 kHz square wave. The scope compares it with a Fourier sum through H9, and the spectrum shows the odd harmonics.](./screenshots/01-simulator-overview.png)
 
